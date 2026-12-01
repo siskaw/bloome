@@ -38,7 +38,7 @@ export function GiftQR({ gift, owner }) {
       <p className="mb-3 mt-1 text-sm text-mauve-soft">{owner ? 'Cetak QR ini di kartu ucapan.' : 'Penerima memindai QR ini, lalu buketnya mekar.'}</p>
       <QR text={link} />
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <a href={link} target="_blank" rel="noreferrer" className="grid h-11 place-items-center rounded-full bg-berry text-sm font-bold text-white">Lihat kartunya</a>
+        <a href={link} target="_blank" rel="noreferrer" className="grid h-11 place-items-center rounded-full bg-berry text-sm font-medium text-white">Lihat kartunya</a>
         <Button size="sm" variant="secondary" className="!h-11" onClick={copy}><Copy size={16} /> Salin link</Button>
       </div>
       <p className="mt-3 text-xs text-mauve-soft">Siapa pun yang punya link bisa membaca isinya.{local && ' Dari HP lain baru bisa dibuka setelah website dipublikasikan.'}</p>
@@ -72,7 +72,7 @@ function Reveal({ gift }) {
         <svg viewBox="0 0 200 150" className="envelope w-64" aria-hidden="true"><path d="M10 30H190V140H10Z" fill="#FFDDE7" /><path d="M10 140L80 82M190 140L120 82" stroke="#FF9DBD" strokeWidth="3" /><path d="M10 30L100 100L190 30Z" fill="#FFF1F5" stroke="#FF9DBD" strokeWidth="3" strokeLinejoin="round" /><path d="M100 112C74 96 86 78 100 90C114 78 126 96 100 112Z" fill="#BE1E56" /></svg>
         <span className="mt-8 font-display text-4xl leading-tight">{gift.card.to ? `Untuk ${gift.card.to}` : 'Untukmu'}</span>
         <span className="mt-3">Ada bunga dan pesan yang menunggu.</span>
-        <span className="mt-8 grid h-14 place-items-center rounded-full bg-marigold px-8 font-bold text-mauve-ink">Buka kartu</span>
+        <span className="mt-8 grid h-14 place-items-center rounded-full bg-marigold px-8 font-medium text-mauve-ink">Buka kartu</span>
       </button>
     )
   }
@@ -91,7 +91,7 @@ function Reveal({ gift }) {
               <div className="mt-3 grid grid-cols-2 gap-3">{kinds.map((t) => <button key={t} aria-pressed={pick === t} onClick={() => setPick(pick === t ? null : t)} className="overflow-hidden rounded-3xl bg-white text-left"><FlowerPhoto typeId={t} colorId={gift.blooms.find((b) => b.type === t).color} width={300} className="h-28 w-full" /><span className="block min-h-[72px] p-3 text-sm"><b>{FLOWER_BY_ID[t].name}</b><br />{pick === t ? FLOWER_BY_ID[t].meaning : 'Apa artinya?'}</span></button>)}</div>
             </section>
           )}
-          <p className="text-center text-sm text-mauve-soft">Dirangkai di <Link to="/home" className="font-bold underline underline-offset-4">BLOOMÉ</Link> (demo portofolio)</p>
+          <p className="text-center text-sm text-mauve-soft">Dirangkai di <Link to="/home" className="font-medium underline underline-offset-4">BLOOMÉ</Link> (demo portofolio)</p>
         </div>
       )}
     </div>

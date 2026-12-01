@@ -171,7 +171,7 @@ export function OrderConfirmation() {
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <span key={i} className="petal" style={{ left: `${(i * 37) % 100}%`, background: ['#BE1E56', '#FFC247', '#FF9DBD'][i % 3], animationDelay: `${(i % 6) * 0.25}s`, animationDuration: `${2.4 + (i % 4) * 0.5}s` }} />)}</div>
       <div className="flex flex-col items-center px-6 pb-6 pt-12 text-center">
         <CheckCircle2 size={72} className="animate-pop text-sage-dark" strokeWidth={1.4} />
-        <h1 className="mt-5 font-display text-[28px] leading-tight">{cod ? 'Pesanan berhasil dibuat' : 'Pembayaran berhasil'}</h1>
+        <h1 className="mt-5 font-display text-3xl leading-tight">{cod ? 'Pesanan berhasil dibuat' : 'Pembayaran berhasil'}</h1>
         <p className="mt-2 text-sm text-mauve-soft">{cod ? `Siapkan ${rupiah(order.total)} saat pesanan tiba.` : 'Toko akan segera menyiapkan pesananmu.'}</p>
         <div className="mt-3"><SimBadge>Transaksi simulasi</SimBadge></div>
         <dl className="mt-6 w-full space-y-2 rounded-3xl bg-white p-5 text-sm">

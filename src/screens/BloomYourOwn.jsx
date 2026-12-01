@@ -35,7 +35,7 @@ export function StepBar({ current }) {
         const active = i === current
         const inner = (
           <>
-            <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${active ? 'bg-mauve text-white' : done ? 'bg-sage text-white' : 'bg-white text-mauve-soft border border-line'}`}>
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${active ? 'bg-mauve text-white' : done ? 'bg-sage text-white' : 'bg-white text-mauve-soft border border-line'}`}>
               {done ? <Check size={13} /> : i + 1}
             </span>
             <span className={`text-xs ${active ? 'font-bold' : 'sr-only'}`}>{s.label}</span>
@@ -95,7 +95,7 @@ export function ByoIntro() {
           <h1 className="mt-2 font-display text-3xl leading-tight">Rangkai bouquet impianmu</h1>
           <Photo id={exampleFor([{ typeId: 'rose', qty: 1 }])} alt="Contoh bouquet" width={700} className="mx-auto mb-4 mt-4 h-72 w-full rounded-b-[24px] rounded-t-[140px]" />
         </div>
-        <h2 className="mt-6 font-bold">Cara kerjanya</h2>
+        <h2 className="mt-6 font-display text-xl">Cara kerjanya</h2>
         <ol className="mt-3 space-y-3">
           {[
             ['Pilih bunga & warna', 'Kombinasikan jenis bunga, warna, dan jumlah tangkai.'],
@@ -142,7 +142,7 @@ export function ByoFlowers() {
       <div className="px-5 pb-6">
         {draft.flowers.length > 0 ? (
           <>
-            <h2 className="mt-6 text-sm font-bold">Bunga pilihanmu ({totalStems(draft)} tangkai)</h2>
+            <h2 className="mt-6 font-display text-xl">Bunga pilihanmu ({totalStems(draft)} tangkai)</h2>
             <ul className="mt-2 space-y-2">
               {draft.flowers.map((f) => (
                 <li key={f.typeId + f.colorId} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-2.5 pr-3">
@@ -161,7 +161,7 @@ export function ByoFlowers() {
           <p className="mt-5 rounded-2xl bg-white p-4 text-sm text-mauve-soft"><Flower2 size={16} className="mr-1 inline" /> Pilih minimal satu jenis bunga untuk melanjutkan.</p>
         )}
 
-        <h2 className="mt-6 text-sm font-bold">Jenis bunga</h2>
+        <h2 className="mt-6 font-display text-xl">Jenis bunga</h2>
         <div className="mt-2 grid grid-cols-2 gap-3">
           {FLOWER_TYPES.map((f) => (
             <button key={f.id} onClick={() => open(f.id)} className="rounded-3xl border border-line bg-white p-3 text-left transition hover:border-dusty">
@@ -187,7 +187,7 @@ export function ByoFlowers() {
           <>
             <FlowerPhoto typeId={picker.typeId} colorId={picker.colorId} width={700} className="h-52 w-full rounded-3xl" />
             <p className="mt-3 text-sm text-mauve-soft">Makna: {t.meaning}</p>
-            <h4 className="mb-2 mt-4 text-sm font-bold">Warna</h4>
+            <h4 className="mb-2 mt-4 font-display text-lg">Warna</h4>
             <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Warna bunga">
               {t.colors.map((c) => (
                 <button key={c} role="radio" aria-checked={picker.colorId === c}
@@ -200,7 +200,7 @@ export function ByoFlowers() {
                 </button>
               ))}
             </div>
-            <h4 className="mb-2 mt-5 text-sm font-bold">Jumlah tangkai <span className="font-normal">({left ? `stok ${left}` : 'habis'})</span></h4>
+            <h4 className="mb-2 mt-5 font-display text-lg">Jumlah tangkai <span className="font-normal">({left ? `stok ${left}` : 'habis'})</span></h4>
             <QuantitySelector value={picker.qty} min={1} max={Math.max(1, Math.min(24, left))} onChange={(qty) => setPicker({ ...picker, qty })} />
           </>
         )}
@@ -222,7 +222,7 @@ export function ByoWrapping() {
       <StepBar current={1} />
       <MiniPreview />
       <div className="px-5 pb-6">
-        <h2 className="mt-6 text-sm font-bold">Wrapping</h2>
+        <h2 className="mt-6 font-display text-xl">Wrapping</h2>
         <div className="mt-2 space-y-2" role="radiogroup" aria-label="Wrapping">
           {WRAPPINGS.map((w) => {
             const on = draft.wrappingId === w.id
@@ -239,7 +239,7 @@ export function ByoWrapping() {
             )
           })}
         </div>
-        <h2 className="mt-6 text-sm font-bold">Tambahan <span className="font-normal text-mauve-soft">(opsional)</span></h2>
+        <h2 className="mt-6 font-display text-xl">Tambahan <span className="font-normal text-mauve-soft">(opsional)</span></h2>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {FILLERS.map((x) => (
             <button key={x.id} aria-pressed={draft.fillers.includes(x.id)} onClick={() => toggleFiller(x.id)} className={`overflow-hidden rounded-2xl border-2 bg-white pb-2 text-center text-xs ${draft.fillers.includes(x.id) ? 'border-mauve' : 'border-line'}`}>
@@ -287,9 +287,9 @@ export function ByoPreview() {
       <div className="px-5 pb-6">
         <div className="rounded-[32px] bg-blush px-4 pb-3 pt-5 text-center">
           <Bouquet blooms={blooms} wrapId={draft.wrappingId} fillers={draft.fillers} className="mx-auto h-72 w-full animate-pop" title="Gambaran bentuk buket" />
-          <Link to="/byo/arrange" className="mx-auto grid h-11 w-fit place-items-center px-4 text-sm font-bold text-berry underline underline-offset-4">Ubah susunan</Link>
+          <Link to="/byo/arrange" className="mx-auto grid h-11 w-fit place-items-center px-4 text-sm font-medium text-berry underline underline-offset-4">Ubah susunan</Link>
         </div>
-        <h2 className="mt-5 font-bold">Bunga asli yang kamu pilih</h2>
+        <h2 className="mt-5 font-display text-xl">Bunga asli yang kamu pilih</h2>
         <div className="no-scrollbar -mx-5 mt-2 flex gap-3 overflow-x-auto px-5">
           {draft.flowers.map((f) => (
             <div key={f.typeId + f.colorId} className="w-28 shrink-0 text-xs"><FlowerPhoto typeId={f.typeId} colorId={f.colorId} width={300} className="mb-1.5 h-28 w-28 rounded-2xl" />{f.qty} × {FLOWER_BY_ID[f.typeId].name} {COLORS[f.colorId].name.toLowerCase()}</div>
@@ -300,20 +300,20 @@ export function ByoPreview() {
 
         <section className="mt-5 rounded-3xl bg-marigold p-5"><h2 className="font-display text-2xl">Arti buketmu</h2><ul className="mt-3 space-y-2">{kindsOf(blooms).map((k) => <li key={k} className="flex items-center gap-3 text-sm"><FlowerPhoto typeId={k} colorId={blooms.find((b) => b.type === k).color} className="h-11 w-11 rounded-full" /><span><b>{FLOWER_BY_ID[k].name}</b><br />{FLOWER_BY_ID[k].meaning}</span></li>)}</ul></section>
 
-        {draft.card && <a href={giftLink(draft.card, { custom: { ...draft, blooms } })} target="_blank" rel="noreferrer" className="mt-4 grid min-h-12 place-items-center rounded-full bg-berry px-5 font-bold text-white">Lihat kartu hidup penerima</a>}
+        {draft.card && <a href={giftLink(draft.card, { custom: { ...draft, blooms } })} target="_blank" rel="noreferrer" className="mt-4 grid min-h-12 place-items-center rounded-full bg-berry px-5 font-medium text-white">Lihat kartu hidup penerima</a>}
 
         <section className="mt-5 rounded-3xl border border-line bg-white p-4">
-          <div className="flex items-center justify-between"><h2 className="font-bold">Bunga</h2>{editLink('/byo/flowers')}</div>
+          <div className="flex items-center justify-between"><h2 className="font-display text-xl">Bunga</h2>{editLink('/byo/flowers')}</div>
           <p className="mt-1 text-sm text-mauve-soft">{draft.flowers.map((f) => `${f.qty} ${FLOWER_BY_ID[f.typeId].name} ${COLORS[f.colorId].name.toLowerCase()}`).join(', ')}</p>
-          <div className="mt-4 flex items-center justify-between"><h2 className="font-bold">Wrapping</h2>{editLink('/byo/wrapping')}</div>
+          <div className="mt-4 flex items-center justify-between"><h2 className="font-display text-xl">Wrapping</h2>{editLink('/byo/wrapping')}</div>
           <p className="mt-1 text-sm text-mauve-soft">{WRAP_BY_ID[draft.wrappingId].name}{draft.fillers.length ? ` + ${draft.fillers.length} tambahan` : ''}</p>
-          <div className="mt-4 flex items-center justify-between"><h2 className="font-bold">Kartu ucapan</h2>{editLink('/byo/notes')}</div>
+          <div className="mt-4 flex items-center justify-between"><h2 className="font-display text-xl">Kartu ucapan</h2>{editLink('/byo/notes')}</div>
           {draft.card ? <GreetingCard card={draft.card} className="mt-2" /> : <p className="mt-1 text-sm text-mauve-soft">Tanpa kartu ucapan</p>}
         </section>
 
         <section className="mt-4 rounded-3xl border border-line bg-white p-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold">Rincian harga</h2>
+            <h2 className="font-display text-xl">Rincian harga</h2>
             <SimBadge>Estimasi</SimBadge>
           </div>
           <ul className="mt-3 space-y-2 text-sm">

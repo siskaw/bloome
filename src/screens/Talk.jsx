@@ -46,7 +46,7 @@ function OwnerReview({ r }) {
       <div className="flex justify-between gap-2"><b>{r.name}</b><Stars n={r.stars} /></div>
       <p className="text-mauve-soft">{r.items.map((i) => i.view.name).join(', ')}</p>
       {r.text && <p className="mt-2 break-words">{r.text}</p>}
-      {r.reply && !edit ? <p className="mt-3 break-words rounded-2xl bg-blush p-3"><b>Balasanmu:</b> {r.reply} <button onClick={() => { setText(r.reply); setEdit(true) }} className="ml-1 min-h-11 font-bold underline underline-offset-4">Ubah</button></p> : (
+      {r.reply && !edit ? <p className="mt-3 break-words rounded-2xl bg-blush p-3"><b>Balasanmu:</b> {r.reply} <button onClick={() => { setText(r.reply); setEdit(true) }} className="ml-1 min-h-11 font-medium underline underline-offset-4">Ubah</button></p> : (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; useStore.getState().replyReview(r.email, r.id, text.trim()); setEdit(false) }}>
           <input className={inputCls} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="Balas ulasan" aria-label={`Balas ulasan ${r.name}`} /><Button type="submit" disabled={!text.trim()}>Balas</Button>
         </form>
@@ -74,9 +74,9 @@ function Room({ chat, me, onSend, quick = [], attach, onDetach }) {
         <ul className="space-y-2">
           {chat.map((m, i) => (
             <li key={i} className={`flex ${m.from === me ? 'justify-end' : ''}`}>
-              <div className={`max-w-[82%] rounded-3xl px-4 py-2.5 text-[15px] ${m.from === me ? 'rounded-br-md bg-berry text-white' : 'rounded-bl-md bg-white'}`}>
+              <div className={`max-w-[82%] rounded-3xl px-4 py-2.5 text-base ${m.from === me ? 'rounded-br-md bg-berry text-white' : 'rounded-bl-md bg-white'}`}>
                 {m.ref && <Ref r={m.ref} />}<p className="whitespace-pre-line break-words">{m.text}</p>
-                <p className={`mt-0.5 text-[11px] ${m.from === me ? 'text-white/80' : 'text-mauve-soft'}`}>{m.auto ? 'Balasan otomatis · ' : ''}{formatDateTime(m.at)}</p>
+                <p className={`mt-0.5 text-xs ${m.from === me ? 'text-white/80' : 'text-mauve-soft'}`}>{m.auto ? 'Balasan otomatis · ' : ''}{formatDateTime(m.at)}</p>
               </div>
             </li>
           ))}
@@ -139,5 +139,5 @@ export function OwnerChat() {
 export function ChatButton({ to = '/chat', label = 'Chat toko', className = '', text }) {
   const navigate = useNavigate()
   const n = unread(useAccount(), 'c')
-  return <button onClick={() => navigate(to)} aria-label={n ? `${label}, ${n} pesan baru` : label} className={`relative h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-white transition active:scale-[.97] ${className || 'grid place-items-center'}`}><MessageCircle size={21} />{text}{n > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold text-white">{n}</span>}</button>
+  return <button onClick={() => navigate(to)} aria-label={n ? `${label}, ${n} pesan baru` : label} className={`relative h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-white transition active:scale-[.97] ${className || 'grid place-items-center'}`}><MessageCircle size={21} />{text}{n > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">{n}</span>}</button>
 }

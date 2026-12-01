@@ -60,7 +60,7 @@ export default function BloomNotes() {
       <div className="px-5 pb-6">
         <GreetingCard card={card} className="animate-fade-up" />
 
-        <h2 className="mb-2 mt-6 text-sm font-bold">Desain kartu</h2>
+        <h2 className="mb-2 mt-6 font-display text-xl">Desain kartu</h2>
         <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Desain kartu">
           {CARD_DESIGNS.map((d) => (
             <button key={d.id} role="radio" aria-checked={card.designId === d.id} onClick={() => setCard({ ...card, designId: d.id })} className="text-center">
@@ -68,8 +68,8 @@ export default function BloomNotes() {
                 <span className="h-4 w-4 rounded-full" style={{ background: d.accent }} />
                 {card.designId === d.id && <Check size={14} className="absolute right-1 top-1" style={{ color: d.ink }} />}
               </span>
-              <span className="mt-1 block text-[11px] leading-tight">{d.name}</span>
-              <span className="block text-[11px] text-mauve-soft">{rupiah(d.price)}</span>
+              <span className="mt-1 block text-xs leading-tight">{d.name}</span>
+              <span className="block text-xs text-mauve-soft">{rupiah(d.price)}</span>
             </button>
           ))}
         </div>
@@ -82,7 +82,7 @@ export default function BloomNotes() {
             <textarea className={`${inputCls} min-h-28 resize-none`} value={card.message} onChange={set('message')} placeholder="Tulis ucapanmu…" />
           </Field>
           <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-            {meaning && <button onClick={() => { setError(''); setCard({ ...card, message: meaning }) }} className="shrink-0 rounded-full bg-marigold px-4 py-2 text-xs font-bold">Pakai arti bunga</button>}
+            {meaning && <button onClick={() => { setError(''); setCard({ ...card, message: meaning }) }} className="shrink-0 rounded-full bg-marigold px-4 py-2 text-xs font-medium">Pakai arti bunga</button>}
             {NOTE_TEMPLATES.map((t) => (
               <button key={t} onClick={() => { setError(''); setCard({ ...card, message: t }) }} className="max-w-56 shrink-0 truncate rounded-full bg-blush px-3 py-2 text-xs">
                 {t}

@@ -50,7 +50,7 @@ function Hero({ children }) {
       <div className="relative flex h-full flex-col">
         {children}
         <div key={i} className="animate-fade-up mt-auto px-5 pb-6">
-          <h1 className="max-w-[300px] font-display text-[40px] leading-[1.05]">{HEROES[i].title}</h1>
+          <h1 className="max-w-[300px] font-display text-4xl leading-[1.05]">{HEROES[i].title}</h1>
           <div className="mt-4 flex items-center justify-between">
             <Button onClick={() => navigate(HEROES[i].to)}>{HEROES[i].cta} <ArrowRight size={18} /></Button>
             <button onClick={() => setPlay(!play)} aria-label={play ? 'Jeda sorotan' : 'Putar sorotan'} className="grid h-11 w-11 place-items-center rounded-full bg-black/40">{play ? <Pause size={17} /> : <Play size={17} />}</button>
@@ -81,9 +81,9 @@ function MiniStudio() {
   const go = () => { useStore.getState().upsertDraftFlower({ typeId: type, colorId: color, qty: 7 }); navigate('/byo/flowers') }
   return (
     <section className="mt-12 bg-marigold px-5 py-8">
-      <h2 className="font-display text-3xl leading-tight">Coba rangkai, sekarang juga.</h2>
+      <h2 className="font-display text-2xl leading-tight">Coba rangkai, sekarang juga.</h2>
       <div key={type + color} className="animate-pop"><Bouquet blooms={Array.from({ length: 7 }, () => ({ type, color }))} wrapId="ivory-satin" fillers={['babys-breath']} className="mx-auto mt-2 h-64 w-full" title={`Buket ${t.name} ${COLORS[color].name.toLowerCase()}`} /></div>
-      <div className="grid grid-cols-4 gap-1.5">{PLAY.map((id) => <button key={id} aria-pressed={type === id} onClick={() => pick(id)} className={`min-h-11 rounded-full text-[13px] font-bold transition active:scale-[.97] ${type === id ? 'bg-mauve-ink text-white' : 'bg-white/60'}`}>{FLOWER_BY_ID[id].name}</button>)}</div>
+      <div className="grid grid-cols-4 gap-1.5">{PLAY.map((id) => <button key={id} aria-pressed={type === id} onClick={() => pick(id)} className={`min-h-11 rounded-full text-sm font-medium transition active:scale-[.97] ${type === id ? 'bg-mauve-ink text-white' : 'bg-white/60'}`}>{FLOWER_BY_ID[id].name}</button>)}</div>
       <div className="mt-3 flex items-center justify-center gap-2">{t.colors.map((c) => <button key={c} aria-label={COLORS[c].name} aria-pressed={color === c} onClick={() => setColor(c)} className={`grid h-12 w-12 place-items-center rounded-full border-2 transition active:scale-[.97] ${color === c ? 'border-mauve-ink' : 'border-transparent'}`}><span className="h-9 w-9 rounded-full border border-black/15" style={{ background: COLORS[c].hex }} /></button>)}</div>
       <Button full variant="dark" className="mt-5" onClick={go}>Lanjutkan, 7 tangkai {rupiah(t.price * 7)}</Button>
     </section>
@@ -103,7 +103,7 @@ function VoucherStrip() {
           <div key={v.code} className={`flex items-center gap-3 rounded-2xl p-4 text-white ${i % 2 ? 'bg-leaf' : 'bg-berry'}`}>
             <TicketPercent size={30} className="wiggle shrink-0" />
             <div className="min-w-0 flex-1"><b>{v.code}</b><p className="text-xs leading-snug">{v.label}</p></div>
-            <button onClick={() => { setCheckout({ voucher: on ? '' : v.code }); showToast(on ? 'Voucher dilepas' : 'Voucher dipakai saat checkout') }} aria-pressed={on} className="h-11 shrink-0 rounded-full bg-white px-4 text-sm font-bold text-mauve-ink transition active:scale-[.97]">{on ? 'Dipakai' : 'Pakai'}</button>
+            <button onClick={() => { setCheckout({ voucher: on ? '' : v.code }); showToast(on ? 'Voucher dilepas' : 'Voucher dipakai saat checkout') }} aria-pressed={on} className="h-11 shrink-0 rounded-full bg-white px-4 text-sm font-medium text-mauve-ink transition active:scale-[.97]">{on ? 'Dipakai' : 'Pakai'}</button>
           </div>
         )
       })}
@@ -131,15 +131,15 @@ export default function Home() {
     <Screen nav>
       <Hero>
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
-          <div><p className="text-sm">{account ? `Halo, ${user.name}` : 'Selamat datang'}</p><span className="font-display text-[28px] font-semibold tracking-wide">BLOOMÉ</span></div>
+          <div><p className="text-sm">{account ? `Halo, ${user.name}` : 'Selamat datang'}</p><span className="font-display text-3xl  tracking-wide">BLOOMÉ</span></div>
           <div className="flex gap-2 text-mauve-ink">
             <CartButton />
             {account
               ? <Link to="/profile" aria-label="Profil" className="grid h-11 w-11 place-items-center rounded-full bg-marigold font-display text-lg">{user.name.charAt(0)}</Link>
-              : <Link to="/login" className="grid h-11 place-items-center rounded-full bg-marigold px-5 text-sm font-bold">Masuk</Link>}
+              : <Link to="/login" className="grid h-11 place-items-center rounded-full bg-marigold px-5 text-sm font-medium">Masuk</Link>}
           </div>
         </div>
-        <button onClick={() => navigate('/explore?focus=1')} className="mx-5 flex h-12 items-center gap-3 rounded-full bg-white px-5 text-[15px] text-mauve-soft"><Search size={18} /> Cari bunga, vas, atau kado</button>
+        <button onClick={() => navigate('/explore?focus=1')} className="mx-5 flex h-12 items-center gap-3 rounded-full bg-white px-5 text-base text-mauve-soft"><Search size={18} /> Cari bunga, vas, atau kado</button>
       </Hero>
 
       <nav aria-label="Menu toko" className="mx-5 mt-5 grid grid-cols-4 gap-y-5 rounded-[28px] bg-white px-2 py-5">
@@ -184,10 +184,10 @@ export default function Home() {
 
       {shown && (
         <section className="mt-12 bg-leaf px-5 py-8 text-white">
-          <h2 className="font-display text-3xl">Sudut meja impian</h2>
+          <h2 className="font-display text-2xl">Sudut meja impian</h2>
           <div key={shown} className="animate-fade-up mt-4"><Arch item={P[shown]} width={800} className="h-80 rounded-[32px]" /></div>
           <div className="mt-3 grid grid-cols-4 gap-2">{look.map((id) => <button key={id} aria-label={P[id].name} aria-pressed={shown === id} onClick={() => setSpot(id)} className={`overflow-hidden rounded-2xl border-[3px] transition active:scale-[.97] ${shown === id ? 'border-marigold' : 'border-transparent'}`}><Arch item={P[id]} width={200} className="aspect-square" /></button>)}</div>
-          <div className="mt-4 flex items-center justify-between gap-3"><p><b className="block text-lg">{P[shown].name}</b>{rupiah(P[shown].price)}</p><Link to={`/product/${shown}`} className="grid h-12 place-items-center rounded-full bg-marigold px-6 font-bold text-mauve-ink">Lihat</Link></div>
+          <div className="mt-4 flex items-center justify-between gap-3"><p><b className="block text-lg">{P[shown].name}</b>{rupiah(P[shown].price)}</p><Link to={`/product/${shown}`} className="grid h-12 place-items-center rounded-full bg-marigold px-6 font-medium text-mauve-ink">Lihat</Link></div>
         </section>
       )}
 

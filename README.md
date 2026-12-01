@@ -86,7 +86,7 @@ Splash · Onboarding · Login/Register · Home · Explore/Catalog · Product Det
 
 Palet ini lebih tegas dari laporan awal, berdasarkan masukan bahwa versi pastel terasa kurang hidup.
 
-Tipografi: **Playfair Display** untuk logo dan heading editorial, **DM Sans** untuk UI. Komponen reusable ada di `src/components/`: Button, Chip, QuantitySelector, Modal, BottomSheet, Toast, EmptyState, ProductCard, ItemArt, GreetingCard, BottomNav.
+Tipografi: **Playfair Display** SemiBold untuk judul, **DM Sans** untuk isi (tombol Medium, harga Bold). Skala: 12 keterangan · 14 pendukung · 15 isi · 18 judul halaman · 20 judul bagian · 24 judul blok · 28 judul layar · 36 hero.
 
 ## Struktur
 

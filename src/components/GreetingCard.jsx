@@ -12,7 +12,7 @@ export default function GreetingCard({ card, className = '' }) {
       </svg>
       <p className="text-xs uppercase tracking-[0.2em] opacity-70">Untuk</p>
       <p className="font-display text-xl">{card?.to || 'Nama penerima'}</p>
-      <p className="mt-3 min-h-12 whitespace-pre-line font-display text-[15px] italic leading-relaxed">
+      <p className="mt-3 min-h-12 whitespace-pre-line font-display text-base italic leading-relaxed">
         {card?.message || 'Tulis pesan yang ingin kamu sampaikan…'}
       </p>
       <p className="mt-3 text-right text-sm">— {card?.from || 'Dari kamu'}</p>

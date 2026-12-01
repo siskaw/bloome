@@ -125,19 +125,19 @@ export default function ByoArrange() {
         <Bouquet blooms={layout} wrapId={draft.wrappingId} fillers={draft.fillers} className="relative mx-auto h-[330px] w-full touch-none select-none" title="Area susun buket" selected={sel} spark={spark} empty="Ketuk di sini"
           describe={(b) => `${FLOWER_BY_ID[b.type].name} ${COLORS[b.color].name.toLowerCase()}, ${placeName(b)}`}
           handlers={{ onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel, onKeyDown: key }} />
-        <button onClick={back} disabled={!undo.length} className="absolute left-3 top-3 flex h-11 items-center gap-1.5 rounded-full bg-white/85 px-4 text-sm font-bold disabled:opacity-40"><Undo2 size={17} /> Urungkan</button>
-        <span className="absolute right-3 top-3 rounded-full bg-mauve-ink px-3 py-2 text-sm font-bold text-white">{layout.length} tangkai</span>
+        <button onClick={back} disabled={!undo.length} className="absolute left-3 top-3 flex h-11 items-center gap-1.5 rounded-full bg-white/85 px-4 text-sm font-medium disabled:opacity-40"><Undo2 size={17} /> Urungkan</button>
+        <span className="absolute right-3 top-3 rounded-full bg-mauve-ink px-3 py-2 text-sm font-medium text-white">{layout.length} tangkai</span>
       </div>
 
       <div className="min-h-[76px] px-4 pt-3" aria-live="polite">
         {picked ? (
-          <div className="grid grid-cols-6 rounded-3xl bg-mauve-ink py-1.5 text-white">{tools.map(([l, I, f]) => <button key={l} onClick={f} className="flex min-h-12 flex-col items-center justify-center gap-1 text-[10px] rounded-2xl transition active:scale-[.97]"><I size={19} />{l}</button>)}</div>
+          <div className="grid grid-cols-6 rounded-3xl bg-mauve-ink py-1.5 text-white">{tools.map(([l, I, f]) => <button key={l} onClick={f} className="flex min-h-12 flex-col items-center justify-center gap-1 text-xs rounded-2xl transition active:scale-[.97]"><I size={19} />{l}</button>)}</div>
         ) : <p className="rounded-3xl bg-white p-4 text-center text-sm">Pilih bunga, lalu <b>ketuk tempatnya</b> di buket. <b>Geser</b> bunga untuk memindahkan.</p>}
       </div>
 
       <div className="space-y-5 px-5 pb-6 pt-3">
         <section>
-          <h2 className="mb-2 font-bold">Pilih bunga</h2>
+          <h2 className="mb-2 font-display text-xl">Pilih bunga</h2>
           <div className="grid grid-cols-4 gap-2">
             {FLOWER_TYPES.map((f) => (
               <button key={f.id} aria-pressed={brush.type === f.id} onClick={() => setBrush({ type: f.id, color: f.colors.includes(brush.color) ? brush.color : f.colors[0] })} className={`overflow-hidden rounded-2xl border-[3px] bg-white pb-1.5 text-xs font-medium leading-tight transition active:scale-[.97] ${brush.type === f.id ? 'border-berry' : 'border-transparent'}`}>
@@ -152,11 +152,11 @@ export default function ByoArrange() {
           <p key={brush.type} className="animate-fade-up mt-2 rounded-2xl bg-marigold px-4 py-3 text-sm"><b>{type.name}:</b> {type.meaning}</p>
         </section>
         <section>
-          <h2 className="mb-2 font-bold">Taruh {type.name.toLowerCase()} di</h2>
+          <h2 className="mb-2 font-display text-xl">Taruh {type.name.toLowerCase()} di</h2>
           <div className="grid grid-cols-3 gap-2">{[['left', 'Kiri'], ['center', 'Tengah'], ['right', 'Kanan']].map(([z, l]) => <Button key={z} variant={at === z ? 'primary' : 'secondary'} aria-pressed={at === z} className="!px-2" onClick={() => zone(z)}>{at === z && <Check size={17} />}{l}</Button>)}</div>
         </section>
         <section>
-          <h2 className="mb-2 font-bold">Susun otomatis</h2>
+          <h2 className="mb-2 font-display text-xl">Susun otomatis</h2>
           <div className="grid grid-cols-3 gap-2">{Object.entries(TEMPLATES).map(([k, [l, f]]) => <Button key={k} variant={tpl === k ? 'primary' : 'secondary'} aria-pressed={tpl === k} className="!gap-1 !px-1 text-sm" disabled={!layout.length} onClick={() => { commit(f(saved), k); setSel(null) }}>{tpl === k && <Check size={16} />}{l}</Button>)}</div>
         </section>
       </div>

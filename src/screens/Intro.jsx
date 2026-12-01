@@ -7,7 +7,7 @@ import { useStore } from '../store'
 import { PRODUCT_BY_ID } from '../data/catalog'
 
 export function Logo({ className = 'text-4xl' }) {
-  return <span className={`font-display font-semibold tracking-wide text-mauve ${className}`}>BLOOMÉ</span>
+  return <span className={`font-display tracking-wide text-mauve ${className}`}>BLOOMÉ</span>
 }
 
 export function Splash() {
@@ -22,7 +22,7 @@ export function Splash() {
       <div className="animate-pop">
         <ItemArt item={PRODUCT_BY_ID['blush-whisper']} className="h-56 w-44" round="rounded-t-full rounded-b-3xl" />
       </div>
-      <span className="mt-4 animate-fade-up font-display text-5xl font-semibold">BLOOMÉ</span>
+      <span className="mt-4 animate-fade-up font-display text-5xl ">BLOOMÉ</span>
       <p className="mt-2 font-display italic text-white animate-fade-up [animation-delay:200ms]">Make Every Moment Bloom.</p>
     </div>
   )
@@ -51,8 +51,8 @@ export function Onboarding() {
       </div>
       <div key={i} className="flex flex-1 flex-col items-center px-8 animate-fade-up">
         <ItemArt key={p.id} item={p} className="h-64 w-52" round="rounded-t-full rounded-b-[36px]" />
-        <h1 className="mt-6 text-center font-display text-[28px] leading-tight">{s.title}</h1>
-        <p className="mt-3 text-center text-[15px] leading-relaxed text-mauve-soft">{s.desc}</p>
+        <h1 className="mt-6 text-center font-display text-3xl leading-tight">{s.title}</h1>
+        <p className="mt-3 text-center text-base leading-relaxed text-mauve-soft">{s.desc}</p>
       </div>
       <div className="px-6 pb-5">
         <div className="mb-6 flex justify-center gap-2" aria-label={`Slide ${i + 1} dari ${slides.length}`}>

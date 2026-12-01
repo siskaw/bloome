@@ -11,10 +11,10 @@ const variants = {
 }
 
 export function Button({ variant = 'primary', full, size = 'md', className = '', children, ...props }) {
-  const sizes = { md: 'h-12 px-5 text-[15px]', sm: 'h-9 px-4 text-sm', lg: 'h-14 px-6 text-base' }
+  const sizes = { md: 'h-12 px-5 text-base', sm: 'h-9 px-4 text-sm', lg: 'h-14 px-6 text-base' }
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-bold transition active:scale-[.97] disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${full ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition active:scale-[.97] disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${full ? 'w-full' : ''} ${className}`}
       {...props}
     >
       {children}
@@ -90,7 +90,7 @@ export function Field({ label, error, hint, children }) {
 }
 
 export const inputCls =
-  'w-full rounded-2xl border border-line bg-white px-4 py-3 text-[15px] text-mauve placeholder:text-mauve-soft/60 focus:border-dusty focus:outline-none focus:ring-2 focus:ring-blush'
+  'w-full rounded-2xl border border-line bg-white px-4 py-3 text-base text-mauve placeholder:text-mauve-soft/60 focus:border-dusty focus:outline-none focus:ring-2 focus:ring-blush'
 
 export function Modal({ open, title, children, onClose, actions }) {
   if (!open) return null
@@ -128,7 +128,7 @@ export function Toast() {
   if (!toast) return null
   return (
     <div className="pointer-events-none absolute inset-x-0 top-14 z-[60] flex justify-center px-6">
-      <div key={toast.id} role="status" className="rounded-full bg-mauve-ink px-5 py-2.5 text-sm font-bold text-white shadow-lg animate-fade-up">
+      <div key={toast.id} role="status" className="rounded-full bg-mauve-ink px-5 py-2.5 text-sm font-medium text-white shadow-lg animate-fade-up">
         {toast.msg}
       </div>
     </div>
@@ -136,7 +136,7 @@ export function Toast() {
 }
 
 export const SimBadge = ({ children = 'Simulasi' }) => (
-  <span className="inline-flex items-center rounded-full bg-sage-soft px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-sage-dark">
+  <span className="inline-flex items-center rounded-full bg-sage-soft px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide text-sage-dark">
     {children}
   </span>
 )

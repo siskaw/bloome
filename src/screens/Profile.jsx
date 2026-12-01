@@ -27,7 +27,7 @@ export default function Profile() {
   return (
     <Screen nav>
       <div className="px-5 pb-8 pt-5">
-        <h1 className="font-display text-[28px]">Profile</h1>
+        <h1 className="font-display text-3xl">Profile</h1>
         <div className="mt-4 flex items-center gap-4 rounded-3xl bg-blush p-4">
           <span className="grid h-16 w-16 place-items-center rounded-full bg-dusty font-display text-2xl text-mauve-ink">{(user?.name || 'B').charAt(0)}</span>
           <div className="min-w-0">
@@ -50,7 +50,7 @@ export default function Profile() {
             <li key={label}>
               <button onClick={onClick} className="flex w-full items-center gap-3 px-4 py-4 text-left hover:bg-ivory">
                 <Icon size={19} className="text-sage-dark" />
-                <span className="flex-1 text-[15px]">{label}</span>
+                <span className="flex-1 text-base">{label}</span>
                 {meta !== undefined && <span className="text-sm text-mauve-soft">{meta}</span>}
                 <ChevronRight size={18} className="text-mauve-soft" />
               </button>

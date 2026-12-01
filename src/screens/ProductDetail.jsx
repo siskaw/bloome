@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Check, Flower2, Heart, MessageCircle, Star } from 'lucide-react'
+import { Check, ChevronRight, Flower2, Heart, MessageCircle, Palette, Star } from 'lucide-react'
 import { Header, Screen, CartButton } from '../components/layout'
 import { BottomSheet, Button, EmptyState, QuantitySelector } from '../components/ui'
 import ProductCard, { Arch } from '../components/ProductCard'
@@ -63,22 +63,38 @@ function Detail({ p }) {
         <Arch item={p} className="h-[380px] rounded-b-[36px] rounded-t-[180px]" width={800} />
         <button onClick={() => toggle(p.id)} aria-pressed={liked} aria-label={liked ? 'Hapus dari wishlist' : 'Simpan ke wishlist'} className="absolute bottom-4 right-4 grid h-12 w-12 place-items-center rounded-full bg-white"><Heart size={20} className={liked ? 'fill-dusty-dark text-dusty-dark' : ''} /></button>
       </div>
-      <div className="px-5 pb-8 pt-4">
-        <p className="text-center text-xs text-mauve-soft">Foto hanya gambaran, hasil bisa sedikit berbeda</p>
-        <h1 className="mt-4 font-display text-[30px] leading-tight">{p.name}</h1>
-        <div className="mt-2 flex items-center justify-between">
-          <span className="text-3xl font-bold tabular-nums text-berry">{rupiah(p.price)}</span>
-          <span className="flex items-center gap-1 text-sm text-mauve-soft"><Star size={15} className="fill-[#E8B15A] text-[#E8B15A]" /> {p.reviews ? `${p.rating} (${p.reviews} ulasan dummy)` : 'Produk baru'}</span>
-        </div>
-        <p className="mt-1 text-sm">{stockOf(p) ? `Stok ${stockOf(p)}` : 'Stok habis'}</p>
-        <p className="mt-4 text-[15px] leading-relaxed text-mauve-soft">{p.description}</p>
-        <dl className="mt-5 grid grid-cols-3 divide-x divide-white rounded-3xl py-4 text-center" style={{ background: d.bg }}>
-          {info.map(([l, v]) => <div key={l} className="px-2"><dt className="text-xs">{l}</dt><dd className="mt-0.5 text-sm font-bold">{v}</dd></div>)}
+      <div className="px-5 pb-8">
+        <p className="mt-2 text-center text-xs text-mauve-soft">Foto hanya gambaran, hasil bisa sedikit berbeda</p>
+        <section className="mt-4 rounded-3xl border border-line bg-white p-5">
+          <h1 className="font-display text-3xl">{p.name}</h1>
+          <p className="mt-1.5 text-2xl font-bold tabular-nums text-berry">{rupiah(p.price)}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="flex h-8 items-center gap-1.5 rounded-full bg-ivory px-3"><Star size={14} className="fill-[#E8B15A] text-[#E8B15A]" />{p.reviews ? <><b>{p.rating}</b><span className="text-mauve-soft">({p.reviews})</span></> : 'Produk baru'}</span>
+            <span className="flex h-8 items-center rounded-full bg-ivory px-3">{stockOf(p) ? `Stok ${stockOf(p)}` : 'Stok habis'}</span>
+          </div>
+          <p className="mt-4 text-mauve-soft">{p.description}</p>
+          {p.reviews > 0 && <p className="mt-2 text-xs text-mauve-soft">Rating di atas adalah data contoh.</p>}
+        </section>
+
+        <dl className="mt-3 grid grid-cols-3 rounded-3xl border border-line bg-white py-4 text-center">
+          {info.map(([l, v], i) => <div key={l} className={`flex flex-col items-center px-2 ${i ? 'border-l border-line' : ''}`}><dt className="text-xs text-mauve-soft">{l}</dt><dd className="mt-1 grid flex-1 place-items-center text-sm font-medium">{v}</dd></div>)}
         </dl>
-        <h2 className="mt-6 font-bold">{p.blooms ? 'Komposisi' : 'Yang kamu dapat'}</h2>
-        <ul className="mt-2 space-y-2 text-sm">{contents.map((c) => <li key={c} className="flex items-center gap-2.5"><Check size={16} className="text-sage-dark" />{c}</li>)}</ul>
-        {p.blooms && <button onClick={() => navigate('/byo')} className="mt-6 w-full rounded-3xl bg-blush p-4 text-left text-sm"><b>Ingin versi sendiri?</b> Rangkai di Bloom Your Own →</button>}
-        <button onClick={() => navigate(`/chat?product=${p.id}`)} className="mt-6 flex min-h-14 w-full items-center gap-3 rounded-3xl bg-leaf px-5 text-left text-sm font-bold text-white transition active:scale-[.97]"><MessageCircle size={22} /> Ada pertanyaan? Kirim pesan ke toko</button>
+
+        <section className="mt-3 rounded-3xl border border-line bg-white p-5">
+          <h2 className="font-display text-xl">{p.blooms ? 'Komposisi' : 'Yang kamu dapat'}</h2>
+          <ul className="mt-3 space-y-2.5 text-sm">{contents.map((c) => <li key={c} className="flex items-start gap-3"><span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sage-soft"><Check size={13} className="text-sage-dark" /></span>{c}</li>)}</ul>
+        </section>
+
+        <section className="mt-3 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
+          {[p.blooms && [Palette, 'Rangkai versimu sendiri', 'Pilih bunga dan susun letaknya', '/byo'], [MessageCircle, 'Tanya toko', 'Soal stok, isi, atau pengiriman', `/chat?product=${p.id}`]].filter(Boolean).map(([I, t, d2, to]) => (
+            <button key={t} onClick={() => navigate(to)} className="flex min-h-[72px] w-full items-center gap-4 px-5 text-left">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush text-berry"><I size={19} /></span>
+              <span className="flex-1"><span className="block text-sm font-medium">{t}</span><span className="block text-xs text-mauve-soft">{d2}</span></span>
+              <ChevronRight size={18} className="shrink-0 text-mauve-soft" />
+            </button>
+          ))}
+        </section>
+
         <ReviewList productId={p.id} />
         {row('Cocok dipadukan', pair)}
         {row(`Lainnya di ${d.title}`, same)}

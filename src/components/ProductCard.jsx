@@ -37,18 +37,18 @@ export default function ProductCard({ product: p, className = '' }) {
         <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden="true" className="block transition active:scale-[.97]">
           <Arch item={p} className="aspect-square rounded-2xl" />
         </Link>
-        {p.bestSeller && <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-marigold px-2.5 py-1 text-[11px] font-bold leading-none">Terlaris</span>}
+        {p.bestSeller && <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-marigold px-2.5 py-1 text-xs font-medium leading-none">Terlaris</span>}
         <button onClick={() => toggle(p.id)} aria-pressed={liked} aria-label={liked ? `Hapus ${p.name} dari wishlist` : `Simpan ${p.name} ke wishlist`}
           className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white before:absolute before:-inset-1">
           <Heart size={17} key={String(liked)} className={liked ? 'bump fill-berry text-berry' : ''} />
         </button>
       </div>
       <Link to={`/product/${p.id}`} className="block flex-1 pt-3">
-        <h3 className="line-clamp-2 min-h-10 text-[15px] font-medium leading-5">{p.name}</h3>
+        <h3 className="line-clamp-2 min-h-10 text-base font-medium leading-5">{p.name}</h3>
         <p className="mt-1.5 flex items-center gap-1 text-xs text-mauve-soft"><Star size={12} className="fill-[#E8B15A] text-[#E8B15A]" /> {p.stock === 0 ? 'Stok habis' : p.reviews ? `${p.rating} (${p.reviews})` : 'Baru'}</p>
         <p className="mt-1.5 text-lg font-bold leading-6 tabular-nums text-berry">{rupiah(p.price)}</p>
       </Link>
-      <button onClick={addNow} disabled={p.stock === 0} aria-label={`Tambah ${p.name} ke keranjang`} className={`mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-bold text-white transition active:scale-[.97] disabled:bg-blush disabled:text-mauve-soft ${done ? 'bg-leaf' : 'bg-berry'}`}>
+      <button onClick={addNow} disabled={p.stock === 0} aria-label={`Tambah ${p.name} ke keranjang`} className={`mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-medium text-white transition active:scale-[.97] disabled:bg-blush disabled:text-mauve-soft ${done ? 'bg-leaf' : 'bg-berry'}`}>
         {p.stock === 0 ? 'Habis' : done ? <><Check size={17} /> Masuk</> : <><Plus size={17} /> Keranjang</>}
       </button>
     </article>

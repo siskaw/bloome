@@ -13,7 +13,7 @@ export default function Wishlist() {
     <Screen nav>
       <div className="flex items-center justify-between px-5 pb-3 pt-5">
         <div>
-          <h1 className="font-display text-[28px]">Wishlist</h1>
+          <h1 className="font-display text-3xl">Wishlist</h1>
           <p className="text-sm text-mauve-soft">{items.length} produk tersimpan</p>
         </div>
         <CartButton />

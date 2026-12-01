@@ -50,7 +50,7 @@ export default function Moments() {
                 <li key={m.id} className={`rounded-3xl border p-4 ${soon ? 'border-dusty bg-blush' : 'border-line bg-white'}`}>
                   <div className="flex items-start gap-3">
                     <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-center leading-none shadow-sm">
-                      <span><b className="block font-display text-xl">{m.next.getDate()}</b><span className="text-[11px] uppercase text-mauve-soft">{formatDate(m.next, { month: 'short' })}</span></span>
+                      <span><b className="block font-display text-xl">{m.next.getDate()}</b><span className="text-xs uppercase text-mauve-soft">{formatDate(m.next, { month: 'short' })}</span></span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{m.title}</p>

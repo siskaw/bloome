@@ -45,7 +45,7 @@ function OwnerNav() {
     <nav aria-label="Menu pemilik" className="grid shrink-0 grid-cols-5 bg-mauve pb-[max(env(safe-area-inset-bottom),6px)] pt-2 text-white">
       {[['/owner', 'Ringkasan', LayoutDashboard], ['/owner/orders', 'Pesanan', ClipboardList], ['/owner/products', 'Produk', Boxes], ['/owner/talk', 'Chat', MessageCircle], ['/owner/vouchers', 'Voucher', TicketPercent]].map(([to, l, I]) => (
         <NavLink key={to} to={to} end={to === '/owner'} className={({ isActive }) => `flex flex-col items-center gap-1 py-1.5 text-xs ${isActive ? 'font-bold' : 'text-white/75'}`}>
-          <span className="relative"><I size={21} />{to === '/owner/talk' && chats > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-[10px] font-bold text-mauve-ink">{chats}</span>}{to === '/owner/orders' && todo > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-dusty px-1 text-[10px] font-bold text-mauve-ink">{todo}</span>}</span>{l}
+          <span className="relative"><I size={21} />{to === '/owner/talk' && chats > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{chats}</span>}{to === '/owner/orders' && todo > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-dusty px-1 text-xs font-bold text-mauve-ink">{todo}</span>}</span>{l}
         </NavLink>
       ))}
     </nav>
@@ -112,7 +112,7 @@ function OwnerActions({ o }) {
     <>
       <div className="flex flex-wrap justify-end gap-2">
         {st === 'new' && <>{alt('Tolak', () => setSheet('reject'))}{main('Kemas pesanan', () => ownerUpdate(o.email, o.id, 'pack'))}</>}
-        {st === 'photo' && <label className="grid h-11 cursor-pointer place-items-center rounded-full bg-berry px-4 text-sm font-bold text-white focus-within:outline-2 focus-within:outline-mauve">{o.proof ? 'Unggah foto revisi' : 'Unggah foto buket'}<input type="file" accept="image/*" onChange={upload} className="sr-only" /></label>}
+        {st === 'photo' && <label className="grid h-11 cursor-pointer place-items-center rounded-full bg-berry px-4 text-sm font-medium text-white focus-within:outline-2 focus-within:outline-mauve">{o.proof ? 'Unggah foto revisi' : 'Unggah foto buket'}<input type="file" accept="image/*" onChange={upload} className="sr-only" /></label>}
         {st === 'proof' && <span className="text-sm text-mauve-soft">Menunggu persetujuan pelanggan</span>}
         {st === 'pack' && main('Kirim pesanan', () => setSheet('ship'))}
         {st === 'request' && <>{alt('Tolak pembatalan', () => ownerUpdate(o.email, o.id, 'keep'))}{main('Setujui', () => ownerUpdate(o.email, o.id, 'cancel', o.cancelRequest))}</>}
@@ -168,7 +168,7 @@ export function OwnerOrder() {
     <Page header={<Header title={o.id} subtitle={LABEL[st]} backTo={`/owner/orders?tab=${st}`} />} footer={['new', 'photo', 'proof', 'pack', 'request', 'shipped'].includes(st) ? <OwnerActions o={o} /> : undefined}>
       <div className="space-y-3 px-5 pb-6 text-sm">
         <section className="rounded-3xl bg-white p-4"><b>{o.customer}</b><p className="text-mauve-soft">{o.email}</p><p className="mt-3">Kirim ke <b>{o.address?.recipient}</b> · {o.address?.phone}</p><p className="text-mauve-soft">{o.address?.address}</p>{o.address?.note && <p>Catatan: {o.address.note}</p>}<p className="mt-2">{formatDate(o.deliveryDate)}, {o.slot}</p>{o.courier && <p className="mt-2">Kurir pilihan pelanggan: <b>{o.courier}</b>{o.resi && ` · resi ${o.resi}`}</p>}</section>
-        <section className="space-y-4 rounded-3xl bg-white p-4"><h2 className="font-bold">Yang disiapkan</h2>
+        <section className="space-y-4 rounded-3xl bg-white p-4"><h2 className="font-display text-xl">Yang disiapkan</h2>
           {o.items.map((i) => <div key={i.key} className="flex gap-3"><div className="h-20 w-16 shrink-0"><ItemArt item={i.view} width={200} className="h-full w-full" /></div><div><b>{i.view.name} x{i.qty}</b><p className="text-mauve-soft">{i.view.sub}</p>{i.custom && <p>{[WRAP_BY_ID[i.custom.wrappingId]?.name, ...i.custom.fillers.map((f) => FILLER_BY_ID[f].name)].join(', ')}</p>}</div></div>)}
           {o.items.filter((i) => i.custom).map((i) => <figure key={i.key}><div className="h-80 w-full"><ItemArt item={i.view} className="h-full w-full" /></div><figcaption className="mt-2 text-center"><b>Ikuti susunan pelanggan ini.</b> Kiri di gambar = kiri dari depan buket.</figcaption></figure>)}
           {o.message && <p>Pesan pelanggan: <b>{o.message}</b></p>}
@@ -213,7 +213,7 @@ function ProductForm({ p, onClose }) {
         <div className="flex items-center gap-4">
           {f.photo || original ? <img src={f.photo || unsplash(original, 300)} alt="Foto produk" className="h-32 w-28 shrink-0 rounded-2xl object-cover" /> : <span className="grid h-32 w-28 shrink-0 place-items-center rounded-2xl bg-blush text-sm">Belum ada</span>}
           <div className="text-sm">
-            <label className="grid min-h-11 cursor-pointer place-items-center rounded-full bg-berry px-5 font-bold text-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-mauve">{f.photo || original ? 'Ganti foto' : 'Pilih foto'}<input type="file" accept="image/*" onChange={upload} className="sr-only" /></label>
+            <label className="grid min-h-11 cursor-pointer place-items-center rounded-full bg-berry px-5 font-medium text-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-mauve">{f.photo || original ? 'Ganti foto' : 'Pilih foto'}<input type="file" accept="image/*" onChange={upload} className="sr-only" /></label>
             {p && f.photo && original && f.photo !== original && <button onClick={() => set('photo', undefined)} className="mt-1 h-11 w-full font-medium underline underline-offset-4">Pakai foto awal</button>}
             {er.photo && <p role="alert" className="mt-1 text-[#B03A4E]">{er.photo}</p>}
           </div>

@@ -75,7 +75,7 @@ export default function Explore() {
     <Screen nav>
       <div className="sticky top-0 z-10 bg-ivory px-5 pb-3 pt-5">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-[28px]">Explore</h1>
+          <h1 className="font-display text-3xl">Explore</h1>
           <CartButton />
         </div>
         <div className="mt-3 flex gap-2">
@@ -86,14 +86,14 @@ export default function Explore() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Mawar, vas, lilin, kado…"
-              className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-mauve-soft/60 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-base placeholder:text-mauve-soft/60 focus:outline-none"
               aria-label="Cari produk"
             />
             {query && <button onClick={() => setQuery('')} aria-label="Hapus pencarian"><X size={16} /></button>}
           </div>
           <button onClick={() => { setDraft(filters); setSheet(true) }} className="relative grid h-12 w-12 place-items-center rounded-full bg-mauve text-white" aria-label="Filter">
             <SlidersHorizontal size={18} />
-            {activeCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-dusty text-[11px] font-bold text-mauve-ink">{activeCount}</span>}
+            {activeCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-dusty text-xs font-bold text-mauve-ink">{activeCount}</span>}
           </button>
         </div>
       </div>
@@ -121,11 +121,11 @@ export default function Explore() {
           <Button variant="secondary" className="flex-1" onClick={() => setDraft({ flowers: [], colors: [], price: '', sort: 'popular' })}>Reset</Button>
           <Button className="flex-1" onClick={() => { setFilters(draft); setSheet(false) }}>Terapkan</Button>
         </div>}>
-        <h4 className="mb-2 mt-2 text-sm font-bold">Urutkan</h4>
+        <h4 className="mb-2 mt-2 font-display text-lg">Urutkan</h4>
         <div className="flex flex-wrap gap-2">{SORTS.map((s) => <Chip key={s.id} active={draft.sort === s.id} onClick={() => setDraft({ ...draft, sort: s.id })}>{s.label}</Chip>)}</div>
-        {(!dept || dept === 'flowers') && <><h4 className="mb-2 mt-5 text-sm font-bold">Jenis bunga</h4>
+        {(!dept || dept === 'flowers') && <><h4 className="mb-2 mt-5 font-display text-lg">Jenis bunga</h4>
         <div className="flex flex-wrap gap-2">{FLOWER_TYPES.map((f) => <Chip key={f.id} active={draft.flowers.includes(f.id)} onClick={() => toggle('flowers', f.id)}>{f.name}</Chip>)}</div></>}
-        <h4 className="mb-2 mt-5 text-sm font-bold">Warna</h4>
+        <h4 className="mb-2 mt-5 font-display text-lg">Warna</h4>
         <div className="flex flex-wrap gap-2">
           {Object.entries(COLORS).map(([id, c]) => (
             <Chip key={id} active={draft.colors.includes(id)} onClick={() => toggle('colors', id)}>
@@ -133,7 +133,7 @@ export default function Explore() {
             </Chip>
           ))}
         </div>
-        <h4 className="mb-2 mt-5 text-sm font-bold">Harga</h4>
+        <h4 className="mb-2 mt-5 font-display text-lg">Harga</h4>
         <div className="flex flex-wrap gap-2">
           {PRICE_RANGES.map((r) => <Chip key={r.id} active={draft.price === r.id} onClick={() => setDraft({ ...draft, price: draft.price === r.id ? '' : r.id })}>{r.label}</Chip>)}
         </div>

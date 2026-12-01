@@ -48,7 +48,7 @@ export function CartButton() {
     <div className="flex shrink-0 gap-2">
       <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm transition active:scale-[.97]">
         <MessageCircle size={20} />
-        {chats > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold text-white">{chats}</span>}
+        {chats > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">{chats}</span>}
       </button>
       <CartIcon />
     </div>
@@ -62,7 +62,7 @@ function CartIcon() {
     <button data-cart onClick={() => navigate('/cart')} className="relative grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-blush" aria-label={`Keranjang, ${count} item`}>
       <ShoppingBag size={20} />
       {count > 0 && (
-        <span key={count} className="bump absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold text-white">
+        <span key={count} className="bump absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">
           {count}
         </span>
       )}
@@ -88,15 +88,15 @@ export function BottomNav() {
           key={to}
           to={to}
           className={({ isActive }) =>
-            `flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium transition-colors ${isActive ? 'text-berry font-bold' : 'text-mauve-soft hover:text-mauve'}`
+            `flex flex-col items-center gap-0.5 py-1.5 text-xs font-medium transition-colors ${isActive ? 'text-berry font-bold' : 'text-mauve-soft hover:text-mauve'}`
           }
         >
           {({ isActive }) => (
             <>
               <span className={`relative grid h-8 w-14 place-items-center rounded-full transition ${isActive ? 'bump bg-berry text-white' : ''}`}>
                 <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
-                {to === '/profile' && chats > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-[10px] font-bold text-mauve-ink">{chats}</span>}
-                {to === '/orders' && active > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-[10px] font-bold text-mauve-ink">{active}</span>}
+                {to === '/profile' && chats > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{chats}</span>}
+                {to === '/orders' && active > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{active}</span>}
               </span>
               {label}
             </>

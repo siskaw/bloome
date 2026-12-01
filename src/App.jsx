@@ -37,13 +37,13 @@ function SidePanel() {
       <p className="text-xs font-medium uppercase tracking-[0.2em] text-mauve-soft">Portfolio project · Interactive prototype</p>
       <h1 className="mt-3 font-display text-5xl text-mauve">BLOOMÉ</h1>
       <p className="mt-1 font-display text-lg italic text-mauve-soft">Make Every Moment Bloom.</p>
-      <p className="mt-5 text-[15px] leading-relaxed text-mauve">
+      <p className="mt-5 text-base leading-relaxed text-mauve">
         Konsep mobile flower e-commerce: toko bunga dengan DIY Studio, vas, dekor, dan Gift Corner. Rangkai bouquet sendiri dengan harga transparan
         dan simpan pengingat momen spesial.
       </p>
-      <h2 className="mb-2 mt-6 text-sm font-bold text-mauve">Coba tanpa daftar</h2>
+      <h2 className="mb-2 mt-6 font-display text-xl text-mauve">Coba tanpa daftar</h2>
       <DemoButtons />
-      <h2 className="mt-6 text-sm font-bold text-mauve">Coba user flow</h2>
+      <h2 className="mt-6 font-display text-xl text-mauve">Coba user flow</h2>
       <ul className="mt-3 space-y-2">
         {flows.map((f) => (
           <li key={f.to}>
