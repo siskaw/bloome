@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Check, ChevronRight, Flower2, Heart, MessageCircle, Palette, Star } from 'lucide-react'
+import { Check, ChevronRight, Flower2, Heart, Palette, Star } from 'lucide-react'
 import { Header, Screen, CartButton } from '../components/layout'
 import { BottomSheet, Button, EmptyState, QuantitySelector } from '../components/ui'
 import ProductCard, { Arch } from '../components/ProductCard'
@@ -85,15 +85,13 @@ function Detail({ p }) {
           <ul className="mt-3 space-y-2.5 text-sm">{contents.map((c) => <li key={c} className="flex items-start gap-3"><span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sage-soft"><Check size={13} className="text-sage-dark" /></span>{c}</li>)}</ul>
         </section>
 
-        <section className="mt-3 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
-          {[p.blooms && [Palette, 'Rangkai versimu sendiri', 'Pilih bunga dan susun letaknya', '/byo'], [MessageCircle, 'Tanya toko', 'Soal stok, isi, atau pengiriman', `/chat?product=${p.id}`]].filter(Boolean).map(([I, t, d2, to]) => (
-            <button key={t} onClick={() => navigate(to)} className="flex min-h-[72px] w-full items-center gap-4 px-5 text-left">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush text-berry"><I size={19} /></span>
-              <span className="flex-1"><span className="block text-sm font-medium">{t}</span><span className="block text-xs text-mauve-soft">{d2}</span></span>
-              <ChevronRight size={18} className="shrink-0 text-mauve-soft" />
-            </button>
-          ))}
-        </section>
+        {p.blooms && (
+          <button onClick={() => navigate('/byo')} className="mt-3 flex min-h-[72px] w-full items-center gap-4 rounded-3xl border border-line bg-white px-5 text-left">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush text-berry"><Palette size={19} /></span>
+            <span className="flex-1"><span className="block text-sm font-medium">Rangkai versimu sendiri</span><span className="block text-xs text-mauve-soft">Pilih bunga dan susun letaknya</span></span>
+            <ChevronRight size={18} className="shrink-0 text-mauve-soft" />
+          </button>
+        )}
 
         <ReviewList productId={p.id} />
         {row('Cocok dipadukan', pair)}
