@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Bell, ChevronRight, MessageCircle, Pause, Play, Search, TicketPercent, Truck } from 'lucide-react'
+import { ArrowRight, Bell, MessageCircle, Pause, Play, Search, TicketPercent, Truck } from 'lucide-react'
 import { Screen, CartButton } from '../components/layout'
 import { Button, SectionTitle } from '../components/ui'
 import { Photo } from '../components/ItemArt'
@@ -90,9 +90,9 @@ function MiniStudio() {
   )
 }
 
-// Semua kotak info di Home memakai ukuran yang sama: judul 15, keterangan 12, tinggi minimal 76.
-const BOX = 'flex min-h-[76px] w-full items-center gap-4 rounded-3xl px-5 py-4 text-left'
-const BoxText = ({ title, sub }) => <span className="min-w-0 flex-1"><span className="block truncate text-base font-medium leading-snug">{title}</span><span className="mt-0.5 block truncate text-xs opacity-85">{sub}</span></span>
+// Semua kotak info di Home memakai ukuran yang sama: judul 14 tebal, keterangan 12, tinggi minimal 72.
+const BOX = 'flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl px-5 py-3.5 text-left'
+const BoxText = ({ title, sub }) => <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold leading-snug">{title}</span><span className="mt-0.5 block truncate text-xs opacity-85">{sub}</span></span>
 
 const shortLabel = (v) => (v.type === 'percent' ? `Diskon ${v.value}%, maks. Rp${Math.round(v.max / 1000)}rb` : v.label)
 
@@ -103,9 +103,9 @@ function VoucherStrip() {
     const on = picked === v.code
     return (
       <div key={v.code} className={`${BOX} text-white ${i % 2 ? 'bg-leaf' : 'bg-berry'}`}>
-        <TicketPercent size={24} className="shrink-0" />
+        <TicketPercent size={22} className="wiggle shrink-0" />
         <BoxText title={v.code} sub={shortLabel(v)} />
-        <button onClick={() => { setCheckout({ voucher: on ? '' : v.code }); showToast(on ? 'Voucher dilepas' : 'Voucher dipakai saat checkout') }} aria-pressed={on} className="relative h-9 shrink-0 rounded-full bg-white px-4 text-sm font-medium text-mauve-ink before:absolute before:-inset-1">{on ? 'Dipakai' : 'Pakai'}</button>
+        <button onClick={() => { setCheckout({ voucher: on ? '' : v.code }); showToast(on ? 'Voucher dilepas' : 'Voucher dipakai saat checkout') }} aria-pressed={on} className="relative h-8 shrink-0 rounded-full bg-white px-4 text-xs font-medium text-mauve-ink before:absolute before:-inset-1.5">{on ? 'Dipakai' : 'Pakai'}</button>
       </div>
     )
   })
@@ -147,9 +147,9 @@ export default function Home() {
 
       <div className="mt-5 grid gap-3 px-5">
         <VoucherStrip />
-        {active && <Link to={`/order/${active.id}`} className={`${BOX} bg-mauve text-white`}><Truck size={24} className="shrink-0" /><BoxText title={TAB_LABEL[orderStatus(active)]} sub={active.id} /><ChevronRight size={20} className="shrink-0" /></Link>}
-        {upcoming && <Link to={`/explore?category=${OCCASIONS.find((o) => o.id === upcoming.occasion)?.category || ''}`} className={`${BOX} bg-[#FFE3B8]`}><Bell size={24} className="shrink-0" /><BoxText title={upcoming.title} sub={`${countdownLabel(upcoming.days)}, cari bunganya`} /><ChevronRight size={20} className="shrink-0" /></Link>}
-        <Link to="/chat" className={`${BOX} bg-mauve-ink text-white`}><MessageCircle size={24} className="shrink-0 text-marigold" /><BoxText title="Tanya toko" sub="Stok, susunan, atau pengiriman" /><ChevronRight size={20} className="shrink-0" /></Link>
+        {active && <Link to={`/order/${active.id}`} className={`${BOX} bg-mauve text-white`}><Truck size={22} className="shrink-0" /><BoxText title={TAB_LABEL[orderStatus(active)]} sub={active.id} /><ArrowRight size={17} className="shrink-0" /></Link>}
+        {upcoming && <Link to={`/explore?category=${OCCASIONS.find((o) => o.id === upcoming.occasion)?.category || ''}`} className={`${BOX} bg-[#FFE3B8]`}><Bell size={22} className="shrink-0" /><BoxText title={upcoming.title} sub={`${countdownLabel(upcoming.days)}, cari bunganya`} /><ArrowRight size={17} className="shrink-0" /></Link>}
+        <Link to="/chat" className={`${BOX} bg-mauve-ink text-white`}><MessageCircle size={22} className="shrink-0 text-marigold" /><BoxText title="Tanya toko" sub="Stok, susunan, atau pengiriman" /><ArrowRight size={17} className="shrink-0" /></Link>
       </div>
 
       <section className="reveal mt-8">
