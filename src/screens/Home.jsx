@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Bell, Pause, Play, Search, TicketPercent, Truck } from 'lucide-react'
+import { ArrowRight, Bell, MessageCircle, Pause, Play, Search, TicketPercent, Truck } from 'lucide-react'
 import { Screen, CartButton } from '../components/layout'
 import { Button, Chip, SectionTitle } from '../components/ui'
 import { Photo } from '../components/ItemArt'
@@ -159,6 +159,8 @@ export default function Home() {
           <Button size="sm" variant="dark" onClick={() => navigate(`/explore?category=${OCCASIONS.find((o) => o.id === upcoming.occasion)?.category || ''}`)}>Cari bunga</Button>
         </div>
       )}
+
+      <button onClick={() => navigate('/chat')} className="mx-5 mt-6 flex min-h-16 w-[calc(100%-2.5rem)] items-center gap-3 rounded-2xl bg-mauve-ink px-5 text-left text-white transition active:scale-[.97]"><MessageCircle size={26} className="shrink-0 text-marigold" /><span className="flex-1 text-sm"><b className="block text-base">Tanya toko</b>Stok, susunan buket, atau pengiriman</span><ArrowRight size={18} /></button>
 
       <section className="reveal mt-10">
         <div className="px-5"><SectionTitle title="Paling disayang" action="Lihat semua" onAction={() => navigate('/explore')} /></div>

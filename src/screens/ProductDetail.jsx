@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Check, Flower2, Heart, Star } from 'lucide-react'
+import { Check, Flower2, Heart, MessageCircle, Star } from 'lucide-react'
 import { Header, Screen, CartButton } from '../components/layout'
 import { BottomSheet, Button, EmptyState, QuantitySelector } from '../components/ui'
 import ProductCard, { Arch } from '../components/ProductCard'
@@ -78,6 +78,7 @@ function Detail({ p }) {
         <h2 className="mt-6 font-bold">{p.blooms ? 'Komposisi' : 'Yang kamu dapat'}</h2>
         <ul className="mt-2 space-y-2 text-sm">{contents.map((c) => <li key={c} className="flex items-center gap-2.5"><Check size={16} className="text-sage-dark" />{c}</li>)}</ul>
         {p.blooms && <button onClick={() => navigate('/byo')} className="mt-6 w-full rounded-3xl bg-blush p-4 text-left text-sm"><b>Ingin versi sendiri?</b> Rangkai di Bloom Your Own →</button>}
+        <button onClick={() => navigate(`/chat?product=${p.id}`)} className="mt-6 flex min-h-14 w-full items-center gap-3 rounded-3xl bg-leaf px-5 text-left text-sm font-bold text-white transition active:scale-[.97]"><MessageCircle size={22} /> Ada pertanyaan? Kirim pesan ke toko</button>
         <ReviewList productId={p.id} />
         {row('Cocok dipadukan', pair)}
         {row(`Lainnya di ${d.title}`, same)}

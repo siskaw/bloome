@@ -194,7 +194,7 @@ export function OrderTracking() {
     shipped: 'Pesanan dalam perjalanan ke penerima', done: 'Terima kasih sudah berbelanja', cancelled: cancelReason(order),
   }[st]
   return (
-    <Screen header={<Header title="Rincian Pesanan" subtitle="Simulasi" backTo={`/orders?tab=${st}`} right={<ChatButton to={`/chat?order=${order.id}`} label="Tanya soal pesanan ini" />} />} footer={<Actions order={order} status={st} detail />}>
+    <Screen header={<Header title="Rincian Pesanan" subtitle="Simulasi" backTo={`/orders?tab=${st}`} right={<ChatButton to={`/chat?order=${order.id}`} label="Tanya soal pesanan ini" className="!w-auto flex gap-1.5 px-4 text-sm font-bold" text="Tanya" />} />} footer={<Actions order={order} status={st} detail />}>
       <div className="bg-mauve px-6 py-5 text-white"><p className="font-display text-2xl">{TAB_LABEL[st]}</p><p className="mt-1 text-sm text-white/85">{line}</p></div>
       <div className="space-y-3 px-5 py-4 text-sm">
         {st !== 'cancelled' && <ProofCard order={order} now={now} />}

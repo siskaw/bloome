@@ -105,7 +105,7 @@ export function Chat() {
   const detach = () => setParams({}, { replace: true })
   const send = (t) => { sendChat(t, attach); if (attach) detach() }
   const quick = attach?.type === 'product' ? ['Masih tersedia?', 'Bisa kirim hari ini?'] : attach ? ['Kapan dikirim?', 'Bisa ubah alamat?'] : chat.length ? [] : ['Bunga apa yang cocok?', 'Bisa request warna?']
-  return <div className="flex h-full flex-col bg-ivory"><Header title="Chat toko" subtitle="BLOOMÉ" /><div className="min-h-0 flex-1"><Room chat={chat} me="c" onSend={send} quick={quick} attach={attach} onDetach={detach} /></div></div>
+  return <div className="flex h-full flex-col bg-ivory"><Header title="Pesan ke toko" subtitle="BLOOMÉ" /><div className="min-h-0 flex-1"><Room chat={chat} me="c" onSend={send} quick={quick} attach={attach} onDetach={detach} /></div></div>
 }
 
 export function OwnerTalk() {
@@ -136,8 +136,8 @@ export function OwnerChat() {
   return <div className="flex h-full flex-col bg-ivory"><Header title={account.name} subtitle={email} backTo="/owner/talk" /><div className="min-h-0 flex-1"><Room chat={account.chat || []} me="s" onSend={(t) => replyChat(email, t)} quick={['Halo, ada yang bisa dibantu?', 'Masih tersedia, Kak']} /></div></div>
 }
 
-export function ChatButton({ to = '/chat', label = 'Chat toko', className = '' }) {
+export function ChatButton({ to = '/chat', label = 'Chat toko', className = '', text }) {
   const navigate = useNavigate()
   const n = unread(useAccount(), 'c')
-  return <button onClick={() => navigate(to)} aria-label={n ? `${label}, ${n} pesan baru` : label} className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full border border-line bg-white transition active:scale-[.97] ${className}`}><MessageCircle size={21} />{n > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold text-white">{n}</span>}</button>
+  return <button onClick={() => navigate(to)} aria-label={n ? `${label}, ${n} pesan baru` : label} className={`relative h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-white transition active:scale-[.97] ${className || 'grid place-items-center'}`}><MessageCircle size={21} />{text}{n > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold text-white">{n}</span>}</button>
 }

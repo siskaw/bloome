@@ -17,7 +17,7 @@ export default function Profile() {
   const [confirmReset, setConfirmReset] = useState(false)
 
   const menu = [
-    { icon: MessageCircle, label: 'Chat toko', meta: unread(account, 'c') || undefined, onClick: () => navigate('/chat') },
+    { icon: MessageCircle, label: 'Pesan ke toko', meta: unread(account, 'c') || undefined, onClick: () => navigate('/chat') },
     { icon: CalendarHeart, label: 'Bloom Moments', meta: moments.length, onClick: () => navigate('/moments') },
     { icon: Heart, label: 'Wishlist', meta: wishlist.length, onClick: () => navigate('/wishlist') },
     { icon: MapPin, label: 'Alamat tersimpan', meta: addresses.length, onClick: () => navigate('/checkout/address?mode=manage') },

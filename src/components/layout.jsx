@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { ChevronLeft, ClipboardList, Compass, Heart, Home, ShoppingBag, User } from 'lucide-react'
+import { ChevronLeft, ClipboardList, Compass, Heart, Home, MessageCircle, ShoppingBag, User } from 'lucide-react'
 import { unread } from '../lib/reviews'
 import { useAccount, useCartCount, useStore } from '../store'
 import { isActive as orderActive } from '../lib/orders'
@@ -40,7 +40,22 @@ export function Header({ title, back = true, backTo, right, subtitle }) {
   )
 }
 
+// Ikon pesan dan keranjang selalu berdampingan di kepala halaman.
 export function CartButton() {
+  const chats = unread(useAccount(), 'c')
+  const navigate = useNavigate()
+  return (
+    <div className="flex shrink-0 gap-2">
+      <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm transition active:scale-[.97]">
+        <MessageCircle size={20} />
+        {chats > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold text-white">{chats}</span>}
+      </button>
+      <CartIcon />
+    </div>
+  )
+}
+
+function CartIcon() {
   const count = useCartCount()
   const navigate = useNavigate()
   return (
