@@ -68,7 +68,8 @@ button, input, textarea, select { letter-spacing: inherit; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-.scroll-area { scrollbar-width: thin; scrollbar-color: #E8D3D3 transparent; }
+.scroll-area { scrollbar-width: none; }
+.scroll-area::-webkit-scrollbar { display: none; }
 
 .art-sway { animation: sway 4.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }

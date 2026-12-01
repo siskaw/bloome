@@ -32,24 +32,26 @@ export default function ProductCard({ product: p, className = '' }) {
     setTimeout(() => setDone(false), 1200)
   }
   return (
-    <article ref={box} className={`group flex min-w-0 flex-col rounded-[24px] border border-line bg-white p-3 ${className}`}>
+    <article ref={box} className={`group flex min-w-0 flex-col rounded-[20px] bg-white p-2 ${className}`}>
       <div className="relative">
         <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden="true" className="block transition active:scale-[.97]">
-          <Arch item={p} className="aspect-square rounded-2xl" />
+          <Arch item={p} className="aspect-square rounded-[14px]" />
         </Link>
-        {p.bestSeller && <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-marigold px-2.5 py-1 text-xs font-medium leading-none">Terlaris</span>}
+        {p.bestSeller && <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-marigold px-2 py-0.5 text-xs font-medium">Terlaris</span>}
         <button onClick={() => toggle(p.id)} aria-pressed={liked} aria-label={liked ? `Hapus ${p.name} dari wishlist` : `Simpan ${p.name} ke wishlist`}
-          className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white before:absolute before:-inset-1">
-          <Heart size={17} key={String(liked)} className={liked ? 'bump fill-berry text-berry' : ''} />
+          className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-white before:absolute before:-inset-1.5">
+          <Heart size={15} key={String(liked)} className={liked ? 'bump fill-berry text-berry' : ''} />
         </button>
       </div>
-      <Link to={`/product/${p.id}`} className="block flex-1 pt-3">
-        <h3 className="line-clamp-2 min-h-10 text-base font-medium leading-5">{p.name}</h3>
-        <p className="mt-1.5 flex items-center gap-1 text-xs text-mauve-soft"><Star size={12} className="fill-[#E8B15A] text-[#E8B15A]" /> {p.stock === 0 ? 'Stok habis' : p.reviews ? `${p.rating} (${p.reviews})` : 'Baru'}</p>
-        <p className="mt-1.5 text-lg font-bold leading-6 tabular-nums text-berry">{rupiah(p.price)}</p>
+      <Link to={`/product/${p.id}`} className="block flex-1 px-1 pt-2.5">
+        <h3 className="truncate text-sm font-medium" title={p.name}>{p.name}</h3>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
+          <p className="text-base font-bold tabular-nums text-berry">{rupiah(p.price)}</p>
+          <p className="flex items-center gap-1 text-xs text-mauve-soft">{p.stock !== 0 && p.reviews ? <><Star size={11} className="fill-[#E8B15A] text-[#E8B15A]" />{p.rating}</> : p.stock !== 0 ? 'Baru' : ''}</p>
+        </div>
       </Link>
-      <button onClick={addNow} disabled={p.stock === 0} aria-label={`Tambah ${p.name} ke keranjang`} className={`mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-medium text-white transition active:scale-[.97] disabled:bg-blush disabled:text-mauve-soft ${done ? 'bg-leaf' : 'bg-berry'}`}>
-        {p.stock === 0 ? 'Habis' : done ? <><Check size={17} /> Masuk</> : <><Plus size={17} /> Keranjang</>}
+      <button onClick={addNow} disabled={p.stock === 0} aria-label={`Tambah ${p.name} ke keranjang`} className={`relative mt-2.5 flex h-9 w-full items-center justify-center gap-1 rounded-full text-sm font-medium transition before:absolute before:inset-x-0 before:-inset-y-1 active:scale-[.97] disabled:bg-ivory disabled:text-mauve-soft ${done ? 'bg-leaf text-white' : 'bg-blush text-berry'}`}>
+        {p.stock === 0 ? 'Habis' : done ? <><Check size={15} /> Masuk</> : <><Plus size={15} /> Keranjang</>}
       </button>
     </article>
   )

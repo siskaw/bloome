@@ -19,7 +19,7 @@ export default function Wishlist() {
         <CartButton />
       </div>
       {items.length ? (
-        <div className="grid grid-cols-2 gap-4 px-5 pb-8">{items.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+        <div className="grid grid-cols-2 gap-3 px-5 pb-8">{items.map((p) => <ProductCard key={p.id} product={p} />)}</div>
       ) : (
         <EmptyState icon={Heart} title="Wishlist masih kosong" desc="Ketuk ikon hati pada produk yang kamu suka untuk menyimpannya di sini."
           action={<Button onClick={() => navigate('/explore')}>Jelajahi toko</Button>} />

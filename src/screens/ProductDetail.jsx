@@ -53,7 +53,7 @@ function Detail({ p }) {
   const same = onSale().filter((x) => x.dept === p.dept && x.id !== p.id).sort((a, b) => (b.sub === p.sub) - (a.sub === p.sub)).slice(0, 5)
   const row = (title, list) => (
     <section className="mt-9"><h2 className="mb-3 font-display text-xl">{title}</h2>
-      <div className="grid grid-cols-2 gap-4">{list.slice(0, 4).map((x) => <ProductCard key={x.id} product={x} />)}</div></section>
+      <div className="grid grid-cols-2 gap-3">{list.slice(0, 4).map((x) => <ProductCard key={x.id} product={x} />)}</div></section>
   )
 
   return (

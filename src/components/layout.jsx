@@ -23,7 +23,7 @@ export function Header({ title, back = true, backTo, right, subtitle }) {
     else navigate('/home')
   }
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 bg-ivory px-3">
+    <header className="flex h-14 shrink-0 items-center gap-1 bg-ivory pl-2 pr-5">
       {back ? (
         <button onClick={goBack} className="grid h-11 w-11 place-items-center rounded-full hover:bg-blush" aria-label="Kembali">
           <ChevronLeft size={24} />
@@ -46,8 +46,8 @@ export function CartButton() {
   const navigate = useNavigate()
   return (
     <div className="flex shrink-0 gap-2">
-      <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm transition active:scale-[.97]">
-        <MessageCircle size={20} />
+      <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-10 w-10 place-items-center rounded-full bg-white transition active:scale-[.97]">
+        <MessageCircle size={19} />
         {chats > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">{chats}</span>}
       </button>
       <CartIcon />
@@ -59,8 +59,8 @@ function CartIcon() {
   const count = useCartCount()
   const navigate = useNavigate()
   return (
-    <button data-cart onClick={() => navigate('/cart')} className="relative grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-blush" aria-label={`Keranjang, ${count} item`}>
-      <ShoppingBag size={20} />
+    <button data-cart onClick={() => navigate('/cart')} className="relative grid h-10 w-10 place-items-center rounded-full bg-white" aria-label={`Keranjang, ${count} item`}>
+      <ShoppingBag size={19} />
       {count > 0 && (
         <span key={count} className="bump absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">
           {count}

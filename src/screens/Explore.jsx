@@ -98,10 +98,10 @@ export default function Explore() {
         </div>
       </div>
       <div className="px-5 pb-4">
-        <div className="grid grid-cols-5 gap-1 rounded-[28px] bg-white px-1 py-4">
+        <div className="grid grid-cols-5 items-start gap-1 rounded-[28px] bg-white px-1 py-4">
           {DEPTS.map((d) => <button key={d.id} aria-pressed={dept === d.id} onClick={() => go(dept === d.id ? '' : d.id)} className="group"><MenuIcon id={d.id} label={d.name} bg={d.bg} active={dept === d.id} /></button>)}
         </div>
-        {dept && <div className="mt-4 grid grid-cols-4 gap-1">{DEPT_BY_ID[dept].subs.map(([id, l]) => <button key={id} aria-pressed={sub === id} onClick={() => go(dept, sub === id ? '' : id)} className="group"><MenuIcon id={id} label={l} bg={DEPT_BY_ID[dept].bg} active={sub === id} /></button>)}</div>}
+        {dept && <div className="mt-4 grid grid-cols-4 items-start gap-1">{DEPT_BY_ID[dept].subs.map(([id, l]) => <button key={id} aria-pressed={sub === id} onClick={() => go(dept, sub === id ? '' : id)} className="group"><MenuIcon id={id} label={l} bg={DEPT_BY_ID[dept].bg} active={sub === id} /></button>)}</div>}
       </div>
 
       <div className="px-5 pb-8">
@@ -109,7 +109,7 @@ export default function Explore() {
           {results.length} produk · {SORTS.find((s) => s.id === filters.sort).label}
         </p>
         {results.length ? (
-          <div className="grid grid-cols-2 gap-4">{results.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <div className="grid grid-cols-2 gap-3">{results.map((p) => <ProductCard key={p.id} product={p} />)}</div>
         ) : (
           <EmptyState icon={SearchX} title="Belum ada yang cocok" desc="Coba kata kunci lain atau kurangi filter yang dipilih."
             action={<Button variant="secondary" onClick={resetAll}>Reset pencarian</Button>} />

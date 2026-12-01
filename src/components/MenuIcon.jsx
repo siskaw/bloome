@@ -40,9 +40,9 @@ I.tools = I.diy
 // Grid lingkaran: ikon di atas, nama di bawah.
 export default function MenuIcon({ id, label, bg, active, className = '' }) {
   return (
-    <span className={`flex flex-col items-center gap-2 text-center ${className}`}>
-      <span className={`grid h-[62px] w-[62px] place-items-center rounded-full transition group-hover:-translate-y-1 group-active:scale-[.97] ${active ? 'ring-[3px] ring-berry ring-offset-2 ring-offset-ivory' : ''}`} style={{ background: bg }}>
-        <svg viewBox="0 0 64 64" className="h-[46px] w-[46px]" aria-hidden="true">{I[id]}</svg>
+    <span className={`flex flex-col items-center gap-1.5 text-center ${className}`}>
+      <span className={`grid h-14 w-14 place-items-center rounded-full transition group-hover:-translate-y-1 group-active:scale-[.97] ${active ? 'ring-[3px] ring-berry ring-offset-2 ring-offset-ivory' : ''}`} style={{ background: bg }}>
+        <svg viewBox="0 0 64 64" className="h-10 w-10" aria-hidden="true">{I[id]}</svg>
       </span>
       <span className={`text-xs leading-tight ${active ? 'font-bold text-berry' : 'font-medium'}`}>{label}</span>
     </span>

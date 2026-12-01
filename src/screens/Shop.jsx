@@ -21,7 +21,7 @@ function GiftFinder() {
         {[0, 50000, 100000, 200000].map((m) => <Chip key={m} active={max === m} onClick={() => setMax(m)}>{m ? `≤ ${rupiah(m)}` : 'Semua harga'}</Chip>)}
       </div>
       {found.length ? (
-        <div className="grid grid-cols-2 gap-4 mt-4 px-5 pb-1">{found.slice(0, 8).map((p) => <ProductCard key={p.id} product={p} />)}</div>
+        <div className="grid grid-cols-2 gap-3 mt-4 px-5 pb-1">{found.slice(0, 8).map((p) => <ProductCard key={p.id} product={p} />)}</div>
       ) : <EmptyState icon={Gift} title="Belum ada yang pas" desc="Coba naikkan batas harganya." action={<Button variant="secondary" onClick={() => setMax(0)}>Semua harga</Button>} />}
     </section>
   )
@@ -44,7 +44,7 @@ function Department({ d }) {
         <div className="flex w-[52%] flex-col justify-center pl-6"><p className="font-display text-2xl leading-tight">{d.desc}</p><p className="mt-2 text-sm">{all.length} produk</p></div>
         <Arch item={PRODUCT_BY_ID[d.hero]} className="flex-1 rounded-tl-full" />
       </div>
-      <div className="mt-5 grid grid-cols-4 gap-2 px-5">
+      <div className="mt-5 grid grid-cols-4 items-start gap-2 px-5">
         {d.subs.map(([id, l]) => (
           <button key={id} onClick={() => setSub(sub === id ? '' : id)} aria-pressed={sub === id} className="group">
             <MenuIcon id={id} label={l} bg={d.bg} active={sub === id} />
@@ -54,7 +54,7 @@ function Department({ d }) {
       {d.id === 'gift' && !sub && <GiftFinder />}
       <section className="mt-8 px-5 pb-8">
         <SectionTitle title={sub ? d.subs.find(([s]) => s === sub)[1] : 'Semua koleksi'} action={sub ? 'Tampilkan semua' : undefined} onAction={() => setSub('')} />
-        <div className="grid grid-cols-2 gap-4">{list.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+        <div className="grid grid-cols-2 gap-3">{list.map((p) => <ProductCard key={p.id} product={p} />)}</div>
         {d.id === 'diy' && (
           <div className="mt-8 rounded-[28px] bg-mauve p-6 text-white">
             <p className="font-display text-xl">Mau dirangkaikan saja?</p>

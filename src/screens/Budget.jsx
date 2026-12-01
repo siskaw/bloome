@@ -62,7 +62,7 @@ export default function Budget() {
                 <p className="mb-3 text-sm text-mauve-soft" aria-live="polite">
                   {results.length} produk ≤ <b className="text-mauve">{rupiah(budget)}</b>, mulai dari yang paling mendekati anggaran.
                 </p>
-                <div className="grid grid-cols-2 gap-4">{results.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+                <div className="grid grid-cols-2 gap-3">{results.map((p) => <ProductCard key={p.id} product={p} />)}</div>
                 <button onClick={() => navigate('/byo')} className="mt-5 w-full rounded-2xl bg-blush p-4 text-left text-sm">
                   Atau rangkai sendiri di <b className="font-medium">Bloom Your Own</b>, harga terlihat di setiap langkah →
                 </button>
