@@ -118,7 +118,6 @@ export function SettingsPage() {
         </Group>
         <Group title="Bantuan">
           <Row label="Pusat bantuan" onClick={go('/me/help')} />
-          <Row label="Pesan ke toko" onClick={go('/chat')} />
           <Row label="Tentang prototype" onClick={() => setAsk('about')} />
         </Group>
         <Group title="Data">

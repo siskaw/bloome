@@ -44,15 +44,15 @@ export function Header({ title, back = true, backTo, right, subtitle }) {
 export const Badge = ({ n }) => <span className="absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold leading-none text-mauve-ink ring-2 ring-white">{n > 99 ? '99' : n}</span>
 
 // Ikon pesan dan keranjang selalu berdampingan di kepala halaman.
-export function CartButton() {
+export function CartButton({ chat = true }) {
   const account = useAccount()
   const chats = account?.prefs?.chat === false ? 0 : unread(account, 'c')
   const navigate = useNavigate()
   return (
     <div className="flex shrink-0 gap-2">
-      <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-10 w-10 place-items-center rounded-full bg-white transition active:scale-[.97]">
+      {chat && <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-10 w-10 place-items-center rounded-full bg-white transition active:scale-[.97]">
         <span className="relative"><MessageCircle size={19} />{chats > 0 && <Badge n={chats} />}</span>
-      </button>
+      </button>}
       <CartIcon />
     </div>
   )

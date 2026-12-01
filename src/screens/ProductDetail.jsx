@@ -59,7 +59,7 @@ function Detail({ p }) {
   )
 
   return (
-    <Screen header={<Header title={d.title} right={<CartButton />} />}
+    <Screen header={<Header title={d.title} right={<CartButton chat={false} />} />}
       footer={!stockOf(p) ? <Button full disabled>Stok habis</Button> : <div className="flex gap-2"><ChatButton to={`/chat?product=${p.id}`} label="Tanya soal produk ini" /><Button variant="secondary" className="flex-1 !px-2" onClick={() => setSheet('cart')}>+ Keranjang</Button><Button className="flex-1 !px-2" onClick={() => setSheet('buy')}>Beli Sekarang</Button></div>}>
       <div className="relative mx-5">
         <Arch item={p} className="h-[380px] rounded-b-[36px] rounded-t-[180px]" width={800} />

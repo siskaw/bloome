@@ -1,9 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { CalendarHeart, ChevronLeft, ChevronRight, CircleHelp, Clock, Heart, MapPin, MessageCircle, Package, Pencil, Settings, Star, Store, TicketPercent, Truck, Wallet } from 'lucide-react'
+import { CalendarHeart, ChevronLeft, ChevronRight, CircleHelp, Clock, Heart, MapPin, Package, Pencil, Settings, ShieldCheck, Star, Store, TicketPercent, Truck, Wallet } from 'lucide-react'
 import { Badge, CartButton, Screen } from '../components/layout'
 import { Button } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
-import { unread } from '../lib/reviews'
 import { orderStatus } from '../lib/orders'
 import { useAccount, useStore } from '../store'
 
@@ -14,14 +13,14 @@ export function Avatar({ account, className = 'h-14 w-14 text-xl' }) {
 }
 
 const Card = ({ title, action, onAction, children }) => (
-  <section className="rounded-2xl bg-white p-4">
-    <div className="mb-3 flex min-h-6 items-center justify-between"><h2 className="font-display text-lg">{title}</h2>{action && <button onClick={onAction} className="relative flex items-center gap-0.5 text-xs text-mauve-soft before:absolute before:-inset-3">{action}<ChevronRight size={14} /></button>}</div>
+  <section className="rounded-2xl bg-white px-4 pb-5 pt-4">
+    <div className="mb-4 flex min-h-6 items-center justify-between"><h2 className="font-display text-lg">{title}</h2>{action && <button onClick={onAction} className="relative flex items-center gap-0.5 text-xs text-mauve-soft before:absolute before:-inset-3">{action}<ChevronRight size={14} /></button>}</div>
     {children}
   </section>
 )
 
 const Tile = ({ icon: I, label, n, onClick }) => (
-  <button onClick={onClick} className="flex flex-col items-center gap-1.5 text-center text-xs leading-tight">
+  <button onClick={onClick} className="flex flex-col items-center gap-2 text-center text-xs leading-tight">
     <span className="relative"><I size={24} strokeWidth={1.7} className="text-mauve" />{n > 0 && <Badge n={n} />}</span>{label}
   </button>
 )
@@ -29,24 +28,24 @@ const Tile = ({ icon: I, label, n, onClick }) => (
 export default function Profile() {
   const navigate = useNavigate()
   const account = useAccount()
-  const { user, orders, wishlist, viewed = [] } = useStore()
+  const { user, orders, wishlist } = useStore()
   const count = (t) => orders.filter((o) => orderStatus(o) === t).length
   const toReview = orders.filter((o) => orderStatus(o) === 'done' && !o.rating).length
   const go = (to) => () => navigate(to)
 
   return (
     <Screen nav>
-      <div className="rounded-b-[28px] bg-berry px-5 pb-6 pt-4 text-white">
+      <div className="rounded-b-[28px] bg-berry px-5 pb-5 pt-3 text-white">
         <div className="flex items-center gap-2 text-mauve-ink">
-          <button onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/home'))} aria-label="Kembali" className="mr-auto grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white"><ChevronLeft size={22} /></button>
+          <button onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/home'))} aria-label="Kembali" className="-ml-2 mr-auto grid h-10 w-10 place-items-center text-white"><ChevronLeft size={24} /></button>
           <button onClick={go('/me/settings')} aria-label="Pengaturan" className="grid h-10 w-10 place-items-center rounded-full bg-white"><Settings size={19} /></button>
           <CartButton />
         </div>
         {account ? (
-          <button onClick={go('/me/edit')} className="mt-3 flex w-full items-center gap-4 text-left">
-            <Avatar account={account} className="h-16 w-16 text-2xl" />
+          <button onClick={go('/me/edit')} className="mt-2 flex w-full items-center gap-3.5 text-left">
+            <Avatar account={account} className="h-14 w-14 text-2xl" />
             <span className="min-w-0 flex-1"><span className="block truncate font-display text-lg">{account.name}</span><span className="block truncate text-xs">{account.profile?.bio || user.email}</span></span>
-            <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/20 px-3 text-xs font-medium"><Pencil size={13} /> Ubah</span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20"><Pencil size={16} /><span className="sr-only">Ubah profil</span></span>
           </button>
         ) : (
           <div className="mt-3 flex items-center gap-4">
@@ -60,7 +59,7 @@ export default function Profile() {
       <div className="space-y-3 px-5 py-4">
         {account?.demo && <DemoButtons only="owner" />}
         <Card title="Pesanan Saya" action="Riwayat" onAction={go('/orders?tab=done')}>
-          <div className="grid grid-cols-4">
+          <div className="grid grid-cols-4 items-start">
             <Tile icon={Wallet} label="Belum Bayar" n={count('unpaid')} onClick={go('/orders?tab=unpaid')} />
             <Tile icon={Package} label="Dikemas" n={count('packed')} onClick={go('/orders?tab=packed')} />
             <Tile icon={Truck} label="Dikirim" n={count('shipped')} onClick={go('/orders?tab=shipped')} />
@@ -68,9 +67,9 @@ export default function Profile() {
           </div>
         </Card>
         <Card title="Aktivitas">
-          <div className="grid grid-cols-4 items-start gap-y-4">
-            <Tile icon={Heart} label={`Wishlist (${wishlist.length})`} onClick={go('/wishlist')} />
-            <Tile icon={Clock} label={`Dilihat (${viewed.length})`} onClick={go('/me/viewed')} />
+          <div className="grid grid-cols-4 items-start">
+            <Tile icon={Heart} label="Wishlist" n={wishlist.length} onClick={go('/wishlist')} />
+            <Tile icon={Clock} label="Dilihat" onClick={go('/me/viewed')} />
             <Tile icon={Star} label="Ulasanku" onClick={go('/me/reviews')} />
             <Tile icon={CalendarHeart} label="Momen" onClick={go('/moments')} />
           </div>
@@ -79,7 +78,7 @@ export default function Profile() {
           <div className="grid grid-cols-4 items-start">
             <Tile icon={TicketPercent} label="Voucher" onClick={go('/me/vouchers')} />
             <Tile icon={MapPin} label="Alamat" onClick={go('/checkout/address?mode=manage')} />
-            <Tile icon={MessageCircle} label="Pesan toko" n={unread(account, 'c')} onClick={go('/chat')} />
+            <Tile icon={ShieldCheck} label="Keamanan" onClick={go('/me/security')} />
             <Tile icon={CircleHelp} label="Bantuan" onClick={go('/me/help')} />
           </div>
         </Card>
