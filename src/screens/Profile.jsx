@@ -1,21 +1,24 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarHeart, ChevronRight, ClipboardList, Heart, Info, LogOut, MapPin, RotateCcw, Trash2 } from 'lucide-react'
+import { CalendarHeart, ChevronRight, Heart, Info, LogOut, MapPin, RotateCcw } from 'lucide-react'
 import { Screen } from '../components/layout'
 import { BottomSheet, Button, Modal } from '../components/ui'
-import { useStore } from '../store'
+import DemoButtons from '../components/DemoButtons'
+import { OrderShortcuts } from './Orders'
+import { useAccount, useStore } from '../store'
 
 export default function Profile() {
   const navigate = useNavigate()
-  const { user, orders, wishlist, moments, addresses, logout, resetDemo, removeAddress } = useStore()
+  const { user, orders, wishlist, moments, addresses, logout, resetDemo } = useStore()
+  const account = useAccount()
   const [sheet, setSheet] = useState(null)
+  const [confirmOut, setConfirmOut] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
 
   const menu = [
-    { icon: ClipboardList, label: 'Riwayat pesanan', meta: orders.length, onClick: () => navigate('/orders') },
     { icon: CalendarHeart, label: 'Bloom Moments', meta: moments.length, onClick: () => navigate('/moments') },
     { icon: Heart, label: 'Wishlist', meta: wishlist.length, onClick: () => navigate('/wishlist') },
-    { icon: MapPin, label: 'Alamat tersimpan', meta: addresses.length, onClick: () => setSheet('address') },
+    { icon: MapPin, label: 'Alamat tersimpan', meta: addresses.length, onClick: () => navigate('/checkout/address?mode=manage') },
     { icon: Info, label: 'Tentang prototype', onClick: () => setSheet('about') },
   ]
 
@@ -26,11 +29,14 @@ export default function Profile() {
         <div className="mt-4 flex items-center gap-4 rounded-3xl bg-blush p-4">
           <span className="grid h-16 w-16 place-items-center rounded-full bg-dusty font-display text-2xl text-mauve-ink">{(user?.name || 'B').charAt(0)}</span>
           <div className="min-w-0">
-            <p className="truncate text-lg font-bold">{user?.name || 'Bloomers'}</p>
-            <p className="truncate text-sm text-mauve-soft">{user?.guest ? 'Mode tamu' : user?.email || 'Belum masuk'}</p>
+            <p className="truncate text-lg font-bold">{account?.name || 'Tamu'}</p>
+            <p className="truncate text-sm text-mauve-soft">{account ? user.email : 'Belum masuk'}</p>
           </div>
         </div>
 
+        {!account && <div className="mt-3 grid grid-cols-2 gap-3"><Button onClick={() => navigate('/login', { state: { from: '/profile' } })}>Masuk</Button><Button variant="secondary" onClick={() => navigate('/login?mode=register', { state: { from: '/profile' } })}>Daftar</Button></div>}
+        {account?.demo && <DemoButtons only="owner" className="mt-3" />}
+        <OrderShortcuts />
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           {[['Pesanan', orders.length], ['Wishlist', wishlist.length], ['Momen', moments.length]].map(([l, v]) => (
             <div key={l} className="rounded-2xl border border-line bg-white py-3"><p className="font-display text-xl">{v}</p><p className="text-xs text-mauve-soft">{l}</p></div>
@@ -52,39 +58,30 @@ export default function Profile() {
 
         <div className="mt-5 space-y-2">
           <Button full variant="secondary" onClick={() => setConfirmReset(true)}><RotateCcw size={16} /> Reset data demo</Button>
-          <Button full variant="ghost" onClick={() => { logout(); navigate('/login', { replace: true }) }}><LogOut size={16} /> Keluar</Button>
+          {!account && <Button full variant="ghost" onClick={() => navigate('/login?role=owner')}>Masuk sebagai pemilik toko</Button>}
+          {account && <Button full variant="ghost" onClick={() => setConfirmOut(true)}><LogOut size={16} /> Keluar</Button>}
         </div>
         <p className="mt-6 text-center text-xs text-mauve-soft">BLOOMÉ v1.0 · Prototype portofolio</p>
       </div>
 
-      <BottomSheet open={sheet === 'address'} title="Alamat tersimpan" onClose={() => setSheet(null)}>
-        {addresses.length ? (
-          <ul className="space-y-2 pb-2">
-            {addresses.map((a) => (
-              <li key={a.id} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-3 text-sm">
-                <MapPin size={16} className="mt-0.5 text-sage-dark" />
-                <span className="flex-1"><b className="font-medium">{a.recipient}</b> · {a.phone}<br /><span className="text-mauve-soft">{a.address}</span></span>
-                <button onClick={() => removeAddress(a.id)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-blush" aria-label="Hapus alamat"><Trash2 size={15} /></button>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="pb-4 text-sm text-mauve-soft">Belum ada alamat. Alamat akan tersimpan otomatis saat checkout.</p>}
-      </BottomSheet>
-
       <BottomSheet open={sheet === 'about'} title="Tentang prototype" onClose={() => setSheet(null)}>
         <div className="space-y-3 pb-4 text-sm leading-relaxed text-mauve-soft">
           <p><b className="text-mauve">BLOOMÉ</b> adalah konsep aplikasi mobile flower e-commerce untuk portofolio Business Analyst / System Analyst / UI-UX.</p>
-          <p>Seluruh produk, harga, pembayaran, notifikasi, dan status pesanan adalah <b className="text-mauve">simulasi</b>. Tidak ada transaksi, pengiriman, atau penyimpanan data di server. Data demo hanya tersimpan di browser ini (localStorage).</p>
-          <p>Ilustrasi bouquet dibuat sebagai vektor dari komponen bunga yang dipilih, sehingga preview Bloom Your Own selalu sesuai pilihan pengguna.</p>
+          <p>Seluruh produk, harga, pembayaran, notifikasi, dan status pesanan adalah <b className="text-mauve">simulasi</b>. Tidak ada transaksi, pengiriman, atau penyimpanan data di server. Data demo hanya tersimpan di browser ini (localStorage), dan password disimpan sebagai hash.</p>
+          <p>Foto berasal dari fotografer di Unsplash dan hanya gambaran produk.</p>
         </div>
       </BottomSheet>
 
+      <Modal open={confirmOut} title="Keluar dari akun?" onClose={() => setConfirmOut(false)}
+        actions={<><Button variant="secondary" className="flex-1" onClick={() => setConfirmOut(false)}>Batal</Button><Button variant="dark" className="flex-1" onClick={() => { logout(); navigate('/home', { replace: true }) }}>Keluar</Button></>}>
+        Keranjang dan pesananmu tersimpan, dan kembali saat kamu masuk lagi.
+      </Modal>
       <Modal open={confirmReset} title="Reset data demo?" onClose={() => setConfirmReset(false)}
         actions={<>
           <Button variant="secondary" className="flex-1" onClick={() => setConfirmReset(false)}>Batal</Button>
           <Button variant="dark" className="flex-1" onClick={() => { resetDemo(); setConfirmReset(false); navigate('/login', { replace: true }) }}>Reset</Button>
         </>}>
-        Keranjang, pesanan, wishlist, momen, dan alamat demo di browser ini akan dihapus.
+        Semua akun (termasuk pemilik), produk baru, stok, keranjang, pesanan, wishlist, momen, dan alamat demo di browser ini akan dihapus.
       </Modal>
     </Screen>
   )

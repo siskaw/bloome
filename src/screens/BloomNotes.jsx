@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 import { Header, Screen } from '../components/layout'
 import { Button, Field, inputCls } from '../components/ui'
 import GreetingCard from '../components/GreetingCard'
-import { StepBar } from './BloomYourOwn'
+import { CloseByo, StepBar } from './BloomYourOwn'
 import { useStore } from '../store'
 import { CARD_DESIGNS, NOTE_TEMPLATES } from '../data/catalog'
 import { rupiah } from '../lib/format'
@@ -20,7 +20,10 @@ export default function BloomNotes() {
   const setDraft = useStore((s) => s.setDraft)
   const orderCard = useStore((s) => s.orderCard)
   const setOrderCard = useStore((s) => s.setOrderCard)
-  const initial = (forOrder ? orderCard : draft.card) || { designId: 'ivory', to: '', message: '', from: '' }
+  // Nama penerima dan pengirim diisi otomatis dari data yang sudah ada.
+  const { checkout, addresses, user } = useStore()
+  const recipient = (addresses.find((a) => a.id === checkout.addrId) || addresses[0])?.recipient
+  const initial = (forOrder ? orderCard : draft.card) || { designId: 'ivory', to: (forOrder && recipient) || '', message: '', from: user?.email ? user.name : '' }
   const [card, setCard] = useState(initial)
   const [error, setError] = useState('')
 
@@ -29,7 +32,7 @@ export default function BloomNotes() {
   const save = (value) => {
     if (forOrder) {
       setOrderCard(value)
-      navigate('/checkout', { replace: true })
+      navigate(-1)
     } else {
       setDraft({ card: value })
       navigate('/byo/preview')
@@ -43,14 +46,14 @@ export default function BloomNotes() {
 
   return (
     <Screen
-      header={<Header title="Bloom Notes" subtitle={forOrder ? 'Kartu ucapan untuk pesanan' : 'Langkah 3 dari 4 · opsional'} backTo={forOrder ? '/checkout' : '/byo/wrapping'} />}
+      header={<Header title="Bloom Notes" subtitle={forOrder ? 'Kartu ucapan untuk pesanan' : 'Langkah 4 dari 5 · opsional'} backTo={forOrder ? undefined : '/byo/arrange'} right={!forOrder && <CloseByo />} />}
       footer={
         <div className="flex gap-3">
           <Button variant="secondary" className="flex-1" onClick={() => save(null)}>Tanpa kartu</Button>
           <Button className="flex-[1.4]" onClick={submit}>Simpan kartu</Button>
         </div>
       }>
-      {!forOrder && <StepBar current={2} />}
+      {!forOrder && <StepBar current={3} />}
       <div className="px-5 pb-6">
         <GreetingCard card={card} className="animate-fade-up" />
 

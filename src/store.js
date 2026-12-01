@@ -1,14 +1,15 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { ORDER_STAGES } from './data/catalog'
+import { applyShop, DEFAULT_VOUCHERS, ORDER_STAGES, PRODUCT_BY_ID, stockOf } from './data/catalog'
+import { PAY_LIMIT } from './lib/orders'
+import { flowersFrom, MAX_STEMS, reconcile, tidy } from './lib/arrange'
+import { DEMO, demoAccounts } from './lib/demo'
 
-export const emptyDraft = () => ({ flowers: [], wrappingId: null, fillers: [], card: null })
+export const emptyDraft = () => ({ flowers: [], layout: [], wrappingId: null, fillers: [], card: null })
 
 const uid = () => Math.random().toString(36).slice(2, 9)
 
-const initialData = () => ({
-  onboarded: false,
-  user: null,
+const blankData = () => ({
   wishlist: [],
   cart: [],
   orders: [],
@@ -16,7 +17,11 @@ const initialData = () => ({
   addresses: [],
   draft: emptyDraft(),
   orderCard: null,
+  checkout: {}, // isian checkout, supaya tidak hilang saat pindah layar
 })
+const pickData = (s) => Object.fromEntries(Object.keys(blankData()).map((k) => [k, s[k]]))
+
+const initialData = () => ({ onboarded: false, user: null, accounts: {}, guestData: null, shop: { catalog: {}, added: [], vouchers: DEFAULT_VOUCHERS }, ...blankData() })
 
 export const useStore = create(
   persist(
@@ -31,8 +36,53 @@ export const useStore = create(
       },
 
       completeOnboarding: () => set({ onboarded: true }),
-      login: (user) => set({ user }),
-      logout: () => set({ user: null }),
+      // Data belanja sebelum masuk ikut dibawa ke akun.
+      registerAccount: (email, a) => {
+        const accounts = { ...get().accounts, [email]: a }
+        if (a.role === 'owner') set({ accounts, guestData: pickData(get()), ...blankData(), user: { name: a.name, email } })
+        else set({ accounts, user: { name: a.name, email } })
+      },
+      signIn: (email) => {
+        const a = get().accounts[email]
+        const guest = pickData(get())
+        if (a.role === 'owner') return set({ guestData: guest, ...blankData(), user: { name: a.name, email } })
+        const own = { ...blankData(), ...a.data }
+        const cart = [...own.cart]
+        for (const i of guest.cart) {
+          const at = cart.findIndex((x) => x.kind === 'product' && x.productId === i.productId)
+          if (i.kind === 'product' && at >= 0) cart[at] = { ...cart[at], qty: Math.min(10, cart[at].qty + i.qty), selected: i.selected }
+          else cart.push(i)
+        }
+        set({
+          ...own, cart,
+          wishlist: [...new Set([...own.wishlist, ...guest.wishlist])],
+          orders: [...guest.orders, ...own.orders], moments: [...own.moments, ...guest.moments], addresses: [...own.addresses, ...guest.addresses],
+          draft: guest.draft.flowers.length ? guest.draft : own.draft,
+          orderCard: guest.orderCard || own.orderCard,
+          checkout: { ...own.checkout, ...guest.checkout },
+          user: { name: a.name, email },
+        })
+      },
+      setPassword: (email, p) => set({ accounts: { ...get().accounts, [email]: { ...get().accounts[email], ...p } } }),
+      // Simpan data ke akun, lalu kosongkan layar untuk pengguna berikutnya.
+      // Akun contoh: datanya terpisah dari akun asli dan dari data tamu.
+      enterDemo: (role) => {
+        if (get().user) get().logout()
+        if (!get().accounts[DEMO.owner]) {
+          const demo = demoAccounts()
+          set({ accounts: { ...get().accounts, ...demo } })
+          const held = Object.values(demo).flatMap((a) => a.data?.orders || []).filter((o) => o.stage < 3).flatMap((o) => o.items)
+          get().moveStock(held, -1)
+        }
+        const a = get().accounts[DEMO[role]]
+        set({ guestData: pickData(get()), ...blankData(), ...a.data, user: { name: a.name, email: DEMO[role] }, onboarded: true })
+      },
+      logout: () => {
+        const { user, accounts } = get()
+        const a = accounts[user?.email]
+        if (a?.role === 'owner') return set({ ...blankData(), ...get().guestData, guestData: null, user: null })
+        set({ ...blankData(), ...(a?.demo ? get().guestData : {}), guestData: null, user: null, accounts: a ? { ...accounts, [user.email]: { ...a, data: pickData(get()) } } : accounts })
+      },
 
       toggleWishlist: (id) => {
         const has = get().wishlist.includes(id)
@@ -42,10 +92,13 @@ export const useStore = create(
 
       addProductToCart: (productId, qty = 1) => {
         const cart = get().cart
+        const p = PRODUCT_BY_ID[productId]
+        const inCart = cart.find((i) => i.productId === productId)?.qty || 0
+        if (!p || p.hidden || inCart + qty > stockOf(p)) return get().showToast(p && !p.hidden && stockOf(p) ? `Stok tinggal ${stockOf(p)}` : 'Stok habis')
         const found = cart.find((i) => i.kind === 'product' && i.productId === productId)
         set({
           cart: found
-            ? cart.map((i) => (i === found ? { ...i, qty: Math.min(10, i.qty + qty) } : i))
+            ? cart.map((i) => (i === found ? { ...i, qty: Math.min(10, i.qty + qty), selected: true } : i))
             : [...cart, { key: uid(), kind: 'product', productId, qty }],
         })
         get().showToast('Ditambahkan ke keranjang')
@@ -54,7 +107,74 @@ export const useStore = create(
         set({ cart: [...get().cart, { key: uid(), kind: 'custom', custom, qty: 1 }], draft: emptyDraft() })
         get().showToast('Custom bouquet masuk keranjang')
       },
+      selectItem: (key, selected) => set({ cart: get().cart.map((i) => (i.key === key ? { ...i, selected } : i)) }),
+      selectAll: (selected) => set({ cart: get().cart.map((i) => ({ ...i, selected })) }),
+      removeSelected: () => set({ cart: get().cart.filter((i) => !isSelected(i)) }),
       updateQty: (key, qty) => set({ cart: get().cart.map((i) => (i.key === key ? { ...i, qty } : i)) }),
+
+      saveShop: (patch) => {
+        const shop = { ...get().shop, ...patch }
+        set({ shop })
+        applyShop(shop)
+      },
+      moveStock: (items, sign) => {
+        const catalog = { ...get().shop.catalog }
+        for (const i of items) {
+          const p = PRODUCT_BY_ID[i.productId]
+          if (p) catalog[p.id] = { ...catalog[p.id], stock: Math.max(0, (catalog[p.id]?.stock ?? stockOf(p)) + sign * i.qty) }
+        }
+        get().saveShop({ catalog })
+      },
+      saveProduct: (id, { photo, dept, sub, ...edit }) => {
+        const { catalog, added } = get().shop
+        if (id) {
+          const before = get().shop
+          try {
+            // photo undefined = kembali ke foto awal
+            get().saveShop({ catalog: { ...catalog, [id]: { ...catalog[id], ...edit, photo } } })
+          } catch (e) {
+            get().saveShop(before)
+            throw e
+          }
+          return
+        }
+        const p = { id: `p-${uid()}`, photo, dept, sub, category: sub, name: edit.name, price: edit.price, description: edit.description, colors: [], rating: 0, reviews: 0, includes: [edit.name], info: [['Kondisi', 'Baru'], ['Dari', 'BLOOMÉ'], ['Kirim', 'H+0 / H+1']], recipients: ['partner', 'mom', 'friend', 'work', 'teacher'] }
+        get().saveShop({ added: [p, ...added], catalog: { ...catalog, [p.id]: edit } })
+      },
+      saveVoucher: (code, v) => {
+        const list = get().shop.vouchers
+        get().saveShop({ vouchers: !v ? list.filter((x) => x.code !== code) : list.some((x) => x.code === code) ? list.map((x) => (x.code === code ? v : x)) : [v, ...list] })
+      },
+      // Aksi pemilik terhadap pesanan milik satu pelanggan.
+      ownerUpdate: (email, id, action, value) => {
+        const { accounts, user } = get()
+        if (accounts[user?.email]?.role !== 'owner') return
+        const a = accounts[email]
+        const o = a.data.orders.find((x) => x.id === id)
+        const stamp = (stage) => ({ stage, stageTimes: [...o.stageTimes, new Date().toISOString()] })
+        const patch = {
+          pack: () => stamp(1),
+          ship: () => ({ ...stamp(2), courier: o.courier || value, resi: `BLM${Math.floor(1e8 + Math.random() * 9e8)}` }),
+          keep: () => ({ cancelRequest: null, cancelRejected: true }),
+          cancel: () => ({ cancelled: value, cancelRequest: null }),
+        }[action]()
+        set({ accounts: { ...accounts, [email]: { ...a, data: { ...a.data, orders: a.data.orders.map((x) => (x.id === id ? { ...x, ...patch } : x)) } } } })
+        if (action === 'cancel') get().moveStock(o.items, 1)
+        get().showToast({ pack: 'Pesanan dikemas', ship: 'Pesanan dikirim', keep: 'Pembatalan ditolak', cancel: 'Pesanan dibatalkan' }[action])
+      },
+      // Tagihan kedaluwarsa: batalkan permanen dan kembalikan stok.
+      sweepExpired: () => {
+        const back = []
+        const fix = (list) => list.map((o) => {
+          if (o.paid !== false || o.cancelled || new Date(o.payStart).getTime() + PAY_LIMIT > Date.now()) return o
+          back.push(...o.items)
+          return { ...o, cancelled: 'Waktu pembayaran habis' }
+        })
+        const orders = fix(get().orders)
+        const accounts = Object.fromEntries(Object.entries(get().accounts).map(([e, a]) => [e, a.data && e !== get().user?.email ? { ...a, data: { ...a.data, orders: fix(a.data.orders) } } : a]))
+        if (back.length) { set({ orders, accounts }); get().moveStock(back, 1) }
+      },
+
       removeFromCart: (key) => set({ cart: get().cart.filter((i) => i.key !== key) }),
 
       setDraft: (partial) => set({ draft: { ...get().draft, ...partial } }),
@@ -63,31 +183,40 @@ export const useStore = create(
         const flowers = get().draft.flowers
         const i = flowers.findIndex((f) => f.typeId === sel.typeId && f.colorId === sel.colorId)
         const next = i >= 0 ? flowers.map((f, j) => (j === i ? sel : f)) : [...flowers, sel]
-        set({ draft: { ...get().draft, flowers: next } })
+        if (next.reduce((n, f) => n + f.qty, 0) > MAX_STEMS) return get().showToast(`Maksimal ${MAX_STEMS} tangkai`)
+        set({ draft: { ...get().draft, flowers: next, layout: get().arrangeFlowers(next) } })
       },
-      removeDraftFlower: (typeId, colorId) =>
-        set({
-          draft: {
-            ...get().draft,
-            flowers: get().draft.flowers.filter((f) => !(f.typeId === typeId && f.colorId === colorId)),
-          },
-        }),
+      // Belum ditata pelanggan: selalu rapi simetris. Sudah ditata: posisinya dipertahankan.
+      arrangeFlowers: (flowers) => {
+        const l = reconcile(flowers, get().draft.layout)
+        return get().draft.arranged ? l : tidy(l)
+      },
+      // Menata buket ikut memperbarui jumlah bunga dan harganya.
+      setLayout: (layout) => set({ draft: { ...get().draft, arranged: true, layout, flowers: flowersFrom(layout, get().draft.flowers) } }),
+      removeDraftFlower: (typeId, colorId) => {
+        const flowers = get().draft.flowers.filter((f) => !(f.typeId === typeId && f.colorId === colorId))
+        set({ draft: { ...get().draft, flowers, layout: get().arrangeFlowers(flowers) } })
+      },
 
       setOrderCard: (card) => set({ orderCard: card }),
 
+      setCheckout: (p) => set({ checkout: { ...get().checkout, ...p } }),
+
       placeOrder: (data) => {
         const now = new Date()
+        get().moveStock(data.items, -1)
         const ymd = now.toISOString().slice(2, 10).replace(/-/g, '')
         const id = `BLM${ymd}-${String(Math.floor(1000 + Math.random() * 9000))}`
-        const order = { ...data, id, createdAt: now.toISOString(), stage: 0, stageTimes: [now.toISOString()] }
-        set({ orders: [order, ...get().orders], cart: [], orderCard: null })
+        const order = { ...data, id, createdAt: now.toISOString(), stage: 0, stageTimes: [now.toISOString()], paid: data.payment === 'cod', payStart: now.toISOString() }
+        set({ orders: [order, ...get().orders], cart: get().checkout.buyNow ? get().cart : get().cart.filter((i) => !isSelected(i)), orderCard: null, checkout: { addrId: get().checkout.addrId, courier: get().checkout.courier, payment: get().checkout.payment, provider: get().checkout.provider } })
         return id
       },
+      markPaid: (id) => set({ orders: get().orders.map((o) => (o.id === id ? { ...o, paid: true, paidAt: new Date().toISOString() } : o)) }),
       advanceOrder: (id) => {
         let msg = null
         set({
           orders: get().orders.map((o) => {
-            if (o.id !== id || o.stage >= ORDER_STAGES.length - 1) return o
+            if (o.id !== id || o.paid === false || o.cancelled || o.stage >= ORDER_STAGES.length - 1) return o
             const stage = o.stage + 1
             msg = `Status pesanan: ${ORDER_STAGES[stage].name}`
             return { ...o, stage, stageTimes: [...o.stageTimes, new Date().toISOString()] }
@@ -96,16 +225,41 @@ export const useStore = create(
         if (msg) get().showToast(msg)
       },
 
+      // Sebelum dikemas langsung batal; setelah dikemas perlu persetujuan toko.
+      cancelOrder: (id, reason) => {
+        const o = get().orders.find((x) => x.id === id)
+        if (!o || o.stage > 1 || o.cancelled) return
+        const ask = o.stage === 1
+        set({ orders: get().orders.map((x) => (x.id === id ? { ...x, ...(ask ? { cancelRequest: reason } : { cancelled: reason }) } : x)) })
+        if (!ask) get().moveStock(o.items, 1)
+        get().showToast(ask ? 'Permintaan batal dikirim ke toko' : 'Pesanan dibatalkan')
+      },
+      receiveOrder: (id) => { if (get().orders.find((o) => o.id === id)?.stage === 2) get().advanceOrder(id) },
+      rateOrder: (id, rating) => {
+        set({ orders: get().orders.map((o) => (o.id === id ? { ...o, rating } : o)) })
+        get().showToast('Terima kasih atas penilaianmu')
+      },
+      // Masukkan lagi ke keranjang; hanya item ini yang tercentang.
+      buyAgain: (id) => {
+        get().selectAll(false)
+        for (const i of get().orders.find((o) => o.id === id).items) {
+          if (i.kind === 'custom') set({ cart: [...get().cart, { key: uid(), kind: 'custom', custom: i.custom, qty: i.qty }] })
+          else get().addProductToCart(i.productId, i.qty)
+        }
+      },
+
       addMoment: (m) => set({ moments: [...get().moments, { ...m, id: uid() }] }),
       removeMoment: (id) => set({ moments: get().moments.filter((m) => m.id !== id) }),
 
-      addAddress: (a) => {
-        const exists = get().addresses.some((x) => x.address === a.address && x.recipient === a.recipient)
-        if (!exists) set({ addresses: [...get().addresses, { ...a, id: uid() }] })
+      saveAddress: (a) => {
+        const id = a.id || uid()
+        const next = { ...a, id }
+        set({ addresses: a.id ? get().addresses.map((x) => (x.id === id ? next : x)) : [...get().addresses, next] })
+        return id
       },
       removeAddress: (id) => set({ addresses: get().addresses.filter((a) => a.id !== id) }),
 
-      resetDemo: () => set({ ...initialData(), onboarded: true }),
+      resetDemo: () => { set({ ...initialData(), onboarded: true }); applyShop(get().shop) },
     }),
     {
       name: 'bloome-demo-v1',
@@ -114,5 +268,20 @@ export const useStore = create(
     },
   ),
 )
+
+// Akun yang sedang masuk; tamu dianggap belum masuk.
+export const useOwner = () => useStore((s) => !!s.user?.email && Object.hasOwn(s.accounts, s.user.email) && s.accounts[s.user.email].role === 'owner')
+export const useAccount = () => useStore((s) => (s.user?.email && Object.hasOwn(s.accounts, s.user.email) ? s.accounts[s.user.email] : null))
+
+// Item terpilih secara bawaan, kecuali dilepas centangnya di keranjang.
+export const isSelected = (i) => i.selected !== false
+
+applyShop(useStore.getState().shop)
+// Tab lain di browser yang sama ikut diperbarui.
+window.addEventListener('storage', async (e) => {
+  if (e.key !== 'bloome-demo-v1') return
+  await useStore.persist.rehydrate()
+  applyShop(useStore.getState().shop)
+})
 
 export const useCartCount = () => useStore((s) => s.cart.reduce((n, i) => n + i.qty, 0))

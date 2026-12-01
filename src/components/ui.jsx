@@ -3,9 +3,9 @@ import { useStore } from '../store'
 import { rupiah } from '../lib/format'
 
 const variants = {
-  primary: 'bg-dusty text-mauve-ink hover:bg-dusty-dark disabled:bg-blush disabled:text-mauve-soft',
-  dark: 'bg-mauve text-white hover:bg-mauve-ink disabled:bg-mauve-soft',
-  secondary: 'bg-white text-mauve border border-mauve/20 hover:border-mauve/40',
+  primary: 'bg-berry text-white hover:bg-berry-dark disabled:bg-blush disabled:text-mauve-soft',
+  dark: 'bg-mauve-ink text-white hover:bg-mauve disabled:bg-mauve-soft',
+  secondary: 'bg-white text-mauve border border-mauve/20 hover:border-berry',
   ghost: 'text-mauve hover:bg-blush',
   sage: 'bg-sage-soft text-sage-dark hover:bg-sage/40',
 }
@@ -14,7 +14,7 @@ export function Button({ variant = 'primary', full, size = 'md', className = '',
   const sizes = { md: 'h-12 px-5 text-[15px]', sm: 'h-9 px-4 text-sm', lg: 'h-14 px-6 text-base' }
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${full ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-bold transition active:scale-[.97] disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${full ? 'w-full' : ''} ${className}`}
       {...props}
     >
       {children}
@@ -25,8 +25,8 @@ export function Button({ variant = 'primary', full, size = 'md', className = '',
 export function Chip({ active, children, className = '', ...props }) {
   return (
     <button
-      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors ${
-        active ? 'bg-mauve text-white' : 'border border-line bg-white text-mauve hover:border-dusty'
+      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition active:scale-[.97] ${
+        active ? 'bg-berry text-white' : 'border border-line bg-white text-mauve hover:border-dusty'
       } ${className}`}
       aria-pressed={active}
       {...props}
@@ -81,7 +81,7 @@ export function EmptyState({ icon: Icon, title, desc, action }) {
 
 export function Field({ label, error, hint, children }) {
   return (
-    <label className="block">
+    <label className="block" data-error={!!error}>
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
       {children}
       {error ? <span className="mt-1 block text-xs text-[#B03A4E]">{error}</span> : hint && <span className="mt-1 block text-xs text-mauve-soft">{hint}</span>}
@@ -128,7 +128,7 @@ export function Toast() {
   if (!toast) return null
   return (
     <div className="pointer-events-none absolute inset-x-0 top-14 z-[60] flex justify-center px-6">
-      <div key={toast.id} role="status" className="rounded-full bg-mauve px-5 py-2.5 text-sm font-medium text-white shadow-lg animate-fade-up">
+      <div key={toast.id} role="status" className="rounded-full bg-mauve-ink px-5 py-2.5 text-sm font-bold text-white shadow-lg animate-fade-up">
         {toast.msg}
       </div>
     </div>

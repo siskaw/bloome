@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Check, Flower2, Pencil, Trash2 } from 'lucide-react'
+import { Check, Flower2, Pencil, Trash2, X } from 'lucide-react'
 import { Header, Screen } from '../components/layout'
-import { BottomSheet, Button, Chip, QuantitySelector, SimBadge } from '../components/ui'
-import Bouquet, { FlowerIcon } from '../components/Bouquet'
+import { BottomSheet, Button, QuantitySelector, SimBadge } from '../components/ui'
+import Bouquet from '../components/Bouquet'
+import { exampleFor, FlowerPhoto, Photo } from '../components/ItemArt'
+import { FILLER_PHOTOS, WRAP_PHOTOS } from '../data/photos'
 import GreetingCard from '../components/GreetingCard'
 import { useStore } from '../store'
 import { COLORS, FILLERS, FLOWER_BY_ID, FLOWER_TYPES, WRAP_BY_ID, WRAPPINGS } from '../data/catalog'
@@ -13,9 +15,15 @@ import { rupiah } from '../lib/format'
 const STEPS = [
   { to: '/byo/flowers', label: 'Bunga' },
   { to: '/byo/wrapping', label: 'Wrapping' },
+  { to: '/byo/arrange', label: 'Susun' },
   { to: '/byo/notes', label: 'Kartu' },
   { to: '/byo/preview', label: 'Ringkasan' },
 ]
+
+// Rancangan tetap tersimpan, bisa dilanjutkan nanti.
+export function CloseByo() {
+  return <Link to="/home" replace aria-label="Tutup dan ke beranda" className="grid h-11 w-11 place-items-center rounded-full hover:bg-blush"><X size={22} /></Link>
+}
 
 export function StepBar({ current }) {
   return (
@@ -42,7 +50,7 @@ export function StepBar({ current }) {
   )
 }
 
-function TotalFooter({ children }) {
+export function TotalFooter({ children }) {
   const draft = useStore((s) => s.draft)
   const { total } = customBreakdown(draft)
   return (
@@ -59,12 +67,9 @@ function TotalFooter({ children }) {
 function MiniPreview() {
   const draft = useStore((s) => s.draft)
   return (
-    <div className="mx-5 flex items-center gap-4 rounded-3xl bg-blush p-3">
-      <Bouquet blooms={draftBlooms(draft)} wrapId={draft.wrappingId || undefined} fillers={draft.fillers} className="h-24 w-24 shrink-0" title="Live preview bouquet" />
-      <div className="text-sm">
-        <p className="font-medium">Live preview</p>
-        <p className="text-mauve-soft">{totalStems(draft)} tangkai · {draft.wrappingId ? WRAP_BY_ID[draft.wrappingId].name : 'belum pilih wrapping'}</p>
-      </div>
+    <div className="mx-5 rounded-[32px] bg-blush px-4 pb-3 pt-4 text-center">
+      <Bouquet blooms={draftBlooms(draft)} wrapId={draft.wrappingId} fillers={draft.fillers} className="mx-auto h-52 w-full" title="Gambaran bentuk buket" />
+      <p className="text-sm"><b>{totalStems(draft)} tangkai</b> · {draft.wrappingId ? WRAP_BY_ID[draft.wrappingId].name : 'belum pilih wrapping'}</p>
     </div>
   )
 }
@@ -75,7 +80,7 @@ export function ByoIntro() {
   const reset = useStore((s) => s.resetDraft)
   const hasDraft = draft.flowers.length > 0
   return (
-    <Screen header={<Header title="Bloom Your Own" />}
+    <Screen header={<Header title="Bloom Your Own" backTo="/home" right={<CloseByo />} />}
       footer={
         <div className="space-y-2">
           <Button full onClick={() => navigate('/byo/flowers')}>{hasDraft ? 'Lanjutkan rancangan' : 'Mulai merangkai'}</Button>
@@ -86,14 +91,14 @@ export function ByoIntro() {
         <div className="rounded-[32px] bg-blush px-6 pb-2 pt-8 text-center">
           <p className="text-xs uppercase tracking-[0.2em] text-mauve-soft">Your flowers, your story</p>
           <h1 className="mt-2 font-display text-3xl leading-tight">Rangkai bouquet impianmu</h1>
-          <Bouquet blooms={[{ type: 'rose', color: 'pink' }, { type: 'tulip', color: 'white' }, { type: 'hydrangea', color: 'purple' }, { type: 'rose', color: 'peach' }, { type: 'gerbera', color: 'white' }, { type: 'lily', color: 'white' }]}
-            wrapId="korean-blush" fillers={['babys-breath']} className="mx-auto mt-2 h-56 w-56" />
+          <Photo id={exampleFor([{ typeId: 'rose', qty: 1 }])} alt="Contoh bouquet" width={700} className="mx-auto mb-4 mt-4 h-72 w-full rounded-b-[24px] rounded-t-[140px]" />
         </div>
         <h2 className="mt-6 font-bold">Cara kerjanya</h2>
         <ol className="mt-3 space-y-3">
           {[
             ['Pilih bunga & warna', 'Kombinasikan jenis bunga, warna, dan jumlah tangkai.'],
             ['Pilih wrapping', 'Tentukan kertas pembungkus dan tambahan seperti eucalyptus.'],
+            ['Susun posisinya', 'Ketuk atau geser tiap bunga ke kiri, kanan, atau tengah.'],
             ['Tulis kartu ucapan', 'Opsional, dengan beberapa pilihan desain kartu.'],
             ['Cek ringkasan & harga', 'Lihat rincian komponen dan total sebelum masuk keranjang.'],
           ].map(([t, d], i) => (
@@ -122,7 +127,7 @@ export function ByoFlowers() {
   const t = picker && FLOWER_BY_ID[picker.typeId]
 
   return (
-    <Screen header={<Header title="Pilih bunga" subtitle="Langkah 1 dari 4" backTo="/byo" />}
+    <Screen header={<Header title="Pilih bunga" subtitle="Langkah 1 dari 5" backTo="/byo" right={<CloseByo />} />}
       footer={
         <TotalFooter>
           <Button full disabled={!draft.flowers.length} onClick={() => navigate('/byo/wrapping')}>Lanjut</Button>
@@ -137,7 +142,7 @@ export function ByoFlowers() {
             <ul className="mt-2 space-y-2">
               {draft.flowers.map((f) => (
                 <li key={f.typeId + f.colorId} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-2.5 pr-3">
-                  <FlowerIcon typeId={f.typeId} colorId={f.colorId} className="h-10 w-10" />
+                  <FlowerPhoto typeId={f.typeId} colorId={f.colorId} className="h-14 w-14 shrink-0 rounded-xl" />
                   <span className="flex-1 text-sm">
                     <b className="font-medium">{FLOWER_BY_ID[f.typeId].name} {COLORS[f.colorId].name.toLowerCase()}</b>
                     <br /><span className="text-mauve-soft">{f.qty} × {rupiah(FLOWER_BY_ID[f.typeId].price)}</span>
@@ -156,7 +161,7 @@ export function ByoFlowers() {
         <div className="mt-2 grid grid-cols-2 gap-3">
           {FLOWER_TYPES.map((f) => (
             <button key={f.id} onClick={() => open(f.id)} className="rounded-3xl border border-line bg-white p-3 text-left transition hover:border-dusty">
-              <div className="grid h-20 place-items-center rounded-2xl bg-ivory"><FlowerIcon typeId={f.id} colorId={f.colors[0]} className="h-16 w-16" /></div>
+              <FlowerPhoto typeId={f.id} colorId={f.colors[0]} width={400} className="h-36 w-full rounded-2xl" />
               <p className="mt-2 text-sm font-medium">{f.name}</p>
               <p className="text-xs text-mauve-soft">{rupiah(f.price)} / tangkai</p>
             </button>
@@ -176,7 +181,7 @@ export function ByoFlowers() {
         }>
         {picker && (
           <>
-            <div className="grid place-items-center rounded-3xl bg-blush py-4"><FlowerIcon typeId={picker.typeId} colorId={picker.colorId} className="h-28 w-28" /></div>
+            <FlowerPhoto typeId={picker.typeId} colorId={picker.colorId} width={700} className="h-52 w-full rounded-3xl" />
             <p className="mt-3 text-sm text-mauve-soft">Makna: {t.meaning}</p>
             <h4 className="mb-2 mt-4 text-sm font-bold">Warna</h4>
             <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Warna bunga">
@@ -184,8 +189,8 @@ export function ByoFlowers() {
                 <button key={c} role="radio" aria-checked={picker.colorId === c}
                   onClick={() => setPicker({ ...picker, origColor: picker.origColor ?? picker.colorId, colorId: c })}
                   className="flex flex-col items-center gap-1 text-xs">
-                  <span className={`grid h-12 w-12 place-items-center rounded-full border-2 ${picker.colorId === c ? 'border-mauve' : 'border-transparent'}`}>
-                    <span className="h-9 w-9 rounded-full border border-black/10" style={{ background: COLORS[c].hex }} />
+                  <span className={`grid h-[66px] w-[66px] place-items-center rounded-full border-2 ${picker.colorId === c ? 'border-mauve' : 'border-transparent'}`}>
+                    <FlowerPhoto typeId={picker.typeId} colorId={c} className="h-14 w-14 rounded-full" />
                   </span>
                   {COLORS[c].name}
                 </button>
@@ -208,8 +213,8 @@ export function ByoWrapping() {
   const toggleFiller = (id) =>
     setDraft({ fillers: draft.fillers.includes(id) ? draft.fillers.filter((x) => x !== id) : [...draft.fillers, id] })
   return (
-    <Screen header={<Header title="Pilih wrapping" subtitle="Langkah 2 dari 4" backTo="/byo/flowers" />}
-      footer={<TotalFooter><Button full disabled={!draft.wrappingId} onClick={() => navigate('/byo/notes')}>Lanjut</Button></TotalFooter>}>
+    <Screen header={<Header title="Pilih wrapping" subtitle="Langkah 2 dari 5" backTo="/byo/flowers" right={<CloseByo />} />}
+      footer={<TotalFooter><Button full disabled={!draft.wrappingId} onClick={() => navigate('/byo/arrange')}>Lanjut</Button></TotalFooter>}>
       <StepBar current={1} />
       <MiniPreview />
       <div className="px-5 pb-6">
@@ -220,7 +225,7 @@ export function ByoWrapping() {
             return (
               <button key={w.id} role="radio" aria-checked={on} onClick={() => setDraft({ wrappingId: w.id })}
                 className={`flex w-full items-center gap-3 rounded-2xl border bg-white p-3 text-left transition ${on ? 'border-mauve ring-1 ring-mauve' : 'border-line hover:border-dusty'}`}>
-                <span className="h-12 w-12 shrink-0 rounded-xl border border-black/5" style={{ background: `linear-gradient(135deg, ${w.color} 55%, ${w.inner} 55%)` }} />
+                <Photo id={WRAP_PHOTOS[w.id]} alt={w.name} width={200} ratio={1} className="h-16 w-16 shrink-0 rounded-xl" />
                 <span className="flex-1">
                   <b className="block text-sm font-medium">{w.name}</b>
                   <span className="text-xs text-mauve-soft">{w.desc}</span>
@@ -231,11 +236,11 @@ export function ByoWrapping() {
           })}
         </div>
         <h2 className="mt-6 text-sm font-bold">Tambahan <span className="font-normal text-mauve-soft">(opsional)</span></h2>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {FILLERS.map((f) => (
-            <Chip key={f.id} active={draft.fillers.includes(f.id)} onClick={() => toggleFiller(f.id)}>
-              {f.name} +{rupiah(f.price)}
-            </Chip>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {FILLERS.map((x) => (
+            <button key={x.id} aria-pressed={draft.fillers.includes(x.id)} onClick={() => toggleFiller(x.id)} className={`overflow-hidden rounded-2xl border-2 bg-white pb-2 text-center text-xs ${draft.fillers.includes(x.id) ? 'border-mauve' : 'border-line'}`}>
+              <Photo id={FILLER_PHOTOS[x.id]} alt="" width={240} ratio={1} className="mb-1.5 h-20 w-full" />{x.name}<br /><b>+{rupiah(x.price)}</b>
+            </button>
           ))}
         </div>
       </div>
@@ -246,7 +251,7 @@ export function ByoWrapping() {
 function NeedFlowers() {
   const navigate = useNavigate()
   return (
-    <Screen header={<Header title="Bloom Your Own" backTo="/byo" />}>
+    <Screen header={<Header title="Bloom Your Own" backTo="/home" />}>
       <div className="px-8 py-16 text-center">
         <Flower2 size={40} className="mx-auto text-dusty-dark" />
         <h2 className="mt-4 font-display text-xl">Pilih bunga dulu, ya</h2>
@@ -267,17 +272,26 @@ export function ByoPreview() {
   const blooms = draftBlooms(draft)
   const addToCart = () => {
     addCustom({ name: 'Custom Bouquet', flowers: draft.flowers, wrappingId: draft.wrappingId, fillers: draft.fillers, card: draft.card, blooms, lines, price: total })
-    navigate('/cart')
+    navigate('/cart', { replace: true, state: { home: true } })
   }
   const editLink = (to) => <Link to={to} className="text-xs font-medium text-mauve-soft underline underline-offset-4">Ubah</Link>
 
   return (
-    <Screen header={<Header title="Bouquet Preview" subtitle="Langkah 4 dari 4" backTo="/byo/notes" />}
+    <Screen header={<Header title="Bouquet Preview" subtitle="Langkah 5 dari 5" backTo="/byo/notes" right={<CloseByo />} />}
       footer={<TotalFooter><Button full onClick={addToCart}>Tambah ke Keranjang</Button></TotalFooter>}>
-      <StepBar current={3} />
+      <StepBar current={4} />
       <div className="px-5 pb-6">
-        <div className="rounded-[32px] bg-blush px-6 pt-4">
-          <Bouquet blooms={blooms} wrapId={draft.wrappingId} fillers={draft.fillers} className="mx-auto h-64 w-full animate-pop" title="Preview custom bouquet" />
+        <div className="rounded-[32px] bg-blush px-4 pb-3 pt-5 text-center">
+          <Bouquet blooms={blooms} wrapId={draft.wrappingId} fillers={draft.fillers} className="mx-auto h-72 w-full animate-pop" title="Gambaran bentuk buket" />
+          <Link to="/byo/arrange" className="mx-auto grid h-11 w-fit place-items-center px-4 text-sm font-bold text-berry underline underline-offset-4">Ubah susunan</Link>
+        </div>
+        <h2 className="mt-5 font-bold">Bunga asli yang kamu pilih</h2>
+        <div className="no-scrollbar -mx-5 mt-2 flex gap-3 overflow-x-auto px-5">
+          {draft.flowers.map((f) => (
+            <div key={f.typeId + f.colorId} className="w-28 shrink-0 text-xs"><FlowerPhoto typeId={f.typeId} colorId={f.colorId} width={300} className="mb-1.5 h-28 w-28 rounded-2xl" />{f.qty} × {FLOWER_BY_ID[f.typeId].name} {COLORS[f.colorId].name.toLowerCase()}</div>
+          ))}
+          <div className="w-28 shrink-0 text-xs"><Photo id={WRAP_PHOTOS[draft.wrappingId]} width={300} ratio={1} className="mb-1.5 h-28 w-28 rounded-2xl" />{WRAP_BY_ID[draft.wrappingId].name}</div>
+          {draft.fillers.map((x) => <div key={x} className="w-28 shrink-0 text-xs"><Photo id={FILLER_PHOTOS[x]} width={300} ratio={1} className="mb-1.5 h-28 w-28 rounded-2xl" />{FILLERS.find((y) => y.id === x).name}</div>)}
         </div>
 
         <section className="mt-5 rounded-3xl border border-line bg-white p-4">

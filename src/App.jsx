@@ -1,22 +1,30 @@
-import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useOwner, useStore } from './store'
+import { OwnerHome, OwnerOrder, OwnerOrders, OwnerProducts, OwnerVouchers } from './screens/Owner'
 import { Toast } from './components/ui'
-import { Splash, Onboarding, Login } from './screens/Intro'
+import { Splash, Onboarding } from './screens/Intro'
+import DemoButtons from './components/DemoButtons'
+import Login, { RequireAuth, RequireOwner } from './screens/Login'
 import Home from './screens/Home'
 import Explore from './screens/Explore'
 import ProductDetail from './screens/ProductDetail'
 import { ByoIntro, ByoFlowers, ByoWrapping, ByoPreview } from './screens/BloomYourOwn'
 import BloomNotes from './screens/BloomNotes'
+import Payment from './screens/Payment'
+import Shop from './screens/Shop'
+import ByoArrange from './screens/Arrange'
 import Budget from './screens/Budget'
 import Wishlist from './screens/Wishlist'
 import Cart from './screens/Cart'
-import Checkout from './screens/Checkout'
+import Checkout, { AddressPage, PaymentPage, VoucherPage } from './screens/Checkout'
 import { OrderConfirmation, OrderTracking, OrderHistory } from './screens/Orders'
 import Moments from './screens/Moments'
 import Profile from './screens/Profile'
 
 const flows = [
-  { to: '/home', title: 'Flow 1 · Pembelian reguler', desc: 'Home → Explore → Detail → Cart → Checkout → Tracking' },
-  { to: '/byo', title: 'Flow 2 · Bloom Your Own', desc: 'Bunga → Warna → Wrapping → Kartu → Preview → Cart' },
+  { to: '/home', title: 'Flow 1 · Pembelian reguler', desc: 'Detail → Keranjang / Beli Sekarang → Checkout → Bayar → Pesanan Saya' },
+  { to: '/byo', title: 'Flow 2 · Bloom Your Own', desc: 'Bunga → Wrapping → Susun → Kartu → Preview → Cart' },
   { to: '/budget', title: 'Flow 3 · Bloom on Budget', desc: 'Input budget → Rekomendasi → Detail → Cart' },
   { to: '/moments', title: 'Flow 4 · Bloom Moments', desc: 'Tambah momen → Tanggal → Simpan pengingat' },
 ]
@@ -28,10 +36,12 @@ function SidePanel() {
       <h1 className="mt-3 font-display text-5xl text-mauve">BLOOMÉ</h1>
       <p className="mt-1 font-display text-lg italic text-mauve-soft">Make Every Moment Bloom.</p>
       <p className="mt-5 text-[15px] leading-relaxed text-mauve">
-        Konsep mobile flower e-commerce: jelajahi bouquet siap pakai, rangkai bouquet sendiri dengan estimasi harga transparan,
-        cari sesuai anggaran, dan simpan pengingat momen spesial.
+        Konsep mobile flower e-commerce: toko bunga dengan DIY Studio, vas, dekor, dan Gift Corner. Rangkai bouquet sendiri dengan harga transparan
+        dan simpan pengingat momen spesial.
       </p>
-      <h2 className="mt-8 text-sm font-bold text-mauve">Coba user flow</h2>
+      <h2 className="mb-2 mt-6 text-sm font-bold text-mauve">Coba tanpa daftar</h2>
+      <DemoButtons />
+      <h2 className="mt-6 text-sm font-bold text-mauve">Coba user flow</h2>
       <ul className="mt-3 space-y-2">
         {flows.map((f) => (
           <li key={f.to}>
@@ -47,6 +57,19 @@ function SidePanel() {
       </p>
     </aside>
   )
+}
+
+// Pemilik yang sedang masuk selalu berada di sisi pemilik.
+function RoleGuard({ children }) {
+  const owner = useOwner()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const sweep = () => useStore.getState().sweepExpired()
+    sweep()
+    const t = setInterval(sweep, 5000)
+    return () => clearInterval(t)
+  }, [])
+  return owner && !pathname.startsWith('/owner') ? <Navigate to="/owner" replace /> : children
 }
 
 function StatusBar() {
@@ -69,7 +92,7 @@ export default function App() {
         <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-ivory sm:h-[852px] sm:max-h-[calc(100dvh-48px)] sm:w-[393px] sm:rounded-[48px] sm:border-[10px] sm:border-mauve-ink sm:shadow-[0_30px_80px_rgba(91,69,75,0.25)]">
           <StatusBar />
           <div className="relative min-h-0 flex-1">
-            <Routes>
+            <RoleGuard><Routes>
               <Route path="/" element={<Splash />} />
               <Route path="/onboarding" element={<Onboarding />} />
               <Route path="/login" element={<Login />} />
@@ -79,20 +102,31 @@ export default function App() {
               <Route path="/byo" element={<ByoIntro />} />
               <Route path="/byo/flowers" element={<ByoFlowers />} />
               <Route path="/byo/wrapping" element={<ByoWrapping />} />
+              <Route path="/byo/arrange" element={<ByoArrange />} />
               <Route path="/byo/notes" element={<BloomNotes />} />
               <Route path="/byo/preview" element={<ByoPreview />} />
               <Route path="/notes" element={<BloomNotes />} />
+              <Route path="/shop/:dept" element={<Shop />} />
               <Route path="/budget" element={<Budget />} />
-              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
               <Route path="/cart" element={<Cart />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/order/:id/confirmed" element={<OrderConfirmation />} />
-              <Route path="/order/:id" element={<OrderTracking />} />
-              <Route path="/orders" element={<OrderHistory />} />
-              <Route path="/moments" element={<Moments />} />
+              <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+              <Route path="/checkout/address" element={<RequireAuth><AddressPage /></RequireAuth>} />
+              <Route path="/checkout/voucher" element={<RequireAuth><VoucherPage /></RequireAuth>} />
+              <Route path="/checkout/payment" element={<RequireAuth><PaymentPage /></RequireAuth>} />
+              <Route path="/order/:id/confirmed" element={<RequireAuth><OrderConfirmation /></RequireAuth>} />
+              <Route path="/order/:id/pay" element={<RequireAuth><Payment /></RequireAuth>} />
+              <Route path="/order/:id" element={<RequireAuth><OrderTracking /></RequireAuth>} />
+              <Route path="/orders" element={<RequireAuth><OrderHistory /></RequireAuth>} />
+              <Route path="/moments" element={<RequireAuth><Moments /></RequireAuth>} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/owner" element={<RequireOwner><OwnerHome /></RequireOwner>} />
+              <Route path="/owner/orders" element={<RequireOwner><OwnerOrders /></RequireOwner>} />
+              <Route path="/owner/order/:id" element={<RequireOwner><OwnerOrder /></RequireOwner>} />
+              <Route path="/owner/products" element={<RequireOwner><OwnerProducts /></RequireOwner>} />
+              <Route path="/owner/vouchers" element={<RequireOwner><OwnerVouchers /></RequireOwner>} />
               <Route path="*" element={<Navigate to="/home" replace />} />
-            </Routes>
+            </Routes></RoleGuard>
             <Toast />
           </div>
         </div>

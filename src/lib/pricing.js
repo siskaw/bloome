@@ -1,8 +1,8 @@
+import { reconcile, tidy } from './arrange'
 import {
   ARRANGING_FEE, CARD_BY_ID, FILLER_BY_ID, FLOWER_BY_ID, COLORS, PRODUCT_BY_ID,
-  SHIPPING, VOUCHERS, WRAP_BY_ID,
+  COURIERS, VOUCHERS, WRAP_BY_ID,
 } from '../data/catalog'
-import { todayISO } from './format'
 
 // Business rule BYO-3: harga = komponen bunga + wrapping + komponen lain yang digunakan.
 export function customBreakdown(draft) {
@@ -32,32 +32,17 @@ export function customBreakdown(draft) {
 
 export const totalStems = (draft) => draft.flowers.reduce((s, f) => s + f.qty, 0)
 
-// Ubah pilihan BYO menjadi daftar bunga untuk ilustrasi, campuran merata.
-export function draftBlooms(draft) {
-  const queues = draft.flowers.map((f) => ({ ...f, left: f.qty }))
-  const out = []
-  let any = true
-  while (any) {
-    any = false
-    for (const q of queues) {
-      if (q.left > 0) {
-        out.push({ type: q.typeId, color: q.colorId })
-        q.left--
-        any = true
-      }
-    }
-  }
-  return out
-}
+// Bunga untuk gambar buket, lengkap dengan posisi yang ditata pelanggan.
+export const draftBlooms = (draft) => (draft.arranged ? reconcile(draft.flowers, draft.layout) : tidy(reconcile(draft.flowers, draft.layout)))
 
 export const cartItemPrice = (item) =>
   item.kind === 'custom' ? item.custom.price : PRODUCT_BY_ID[item.productId].price
 
-export function checkoutTotals({ cart, orderCard, deliveryDate, voucherCode }) {
+export function checkoutTotals({ cart, orderCard, courier = COURIERS[0], voucherCode }) {
   const subtotal = cart.reduce((s, i) => s + cartItemPrice(i) * i.qty, 0)
   const cardFee = orderCard?.designId ? CARD_BY_ID[orderCard.designId].price : 0
-  const sameDay = deliveryDate === todayISO()
-  const shipping = cart.length ? (sameDay ? SHIPPING.sameDay : SHIPPING.regular) : 0
+  const sameDay = !!courier.sameDay
+  const shipping = cart.length ? courier.fee : 0
   const voucher = voucherCode ? VOUCHERS[voucherCode] : null
   let discount = 0
   if (voucher?.type === 'percent') discount = Math.min(voucher.max, Math.round((subtotal * voucher.value) / 100))

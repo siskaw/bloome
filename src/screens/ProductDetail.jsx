@@ -1,110 +1,89 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Flower2, Heart, Ruler, Star, Truck } from 'lucide-react'
+import { Check, Flower2, Heart, Star } from 'lucide-react'
 import { Header, Screen, CartButton } from '../components/layout'
-import { Button, EmptyState, QuantitySelector } from '../components/ui'
-import Bouquet from '../components/Bouquet'
-import ProductCard from '../components/ProductCard'
+import { BottomSheet, Button, EmptyState, QuantitySelector } from '../components/ui'
+import ProductCard, { Arch } from '../components/ProductCard'
+import { flyToCart } from '../lib/motion'
 import { useStore } from '../store'
-import { CATEGORY_BY_ID, COLORS, FILLER_BY_ID, FLOWER_BY_ID, PRODUCTS, PRODUCT_BY_ID, WRAP_BY_ID } from '../data/catalog'
+import { COLORS, FILLER_BY_ID, FLOWER_BY_ID, PRODUCTS, onSale, PRODUCT_BY_ID, stockOf, WRAP_BY_ID } from '../data/catalog'
+import { DEPT_BY_ID } from '../data/shop'
 import { rupiah } from '../lib/format'
+
+// Barang pelengkap dari departemen lain (cross-sell).
+const PAIR = {
+  flowers: ['vas-luna', 'card-set', 'bag-bloom', 'lilin-peony'], diy: ['paper-dreamy', 'ribbon-satin', 'gunting-floris', 'vas-ruffle'],
+  vase: ['tulip-garden', 'dried-mix', 'pure-lily', 'gunting-floris'], decor: ['box-window', 'card-set', 'little-joy', 'vas-senja'],
+  gift: ['little-joy', 'lilin-peony', 'dome-rose', 'card-set'],
+}
 
 export default function ProductDetail() {
   const { id } = useParams()
-  const p = PRODUCT_BY_ID[id]
+  return <Detail key={id} p={PRODUCT_BY_ID[id]} />
+}
+
+function Detail({ p }) {
   const navigate = useNavigate()
   const [qty, setQty] = useState(1)
-  const liked = useStore((s) => s.wishlist.includes(id))
+  const [sheet, setSheet] = useState('')
+  const submit = () => {
+    if (sheet === 'cart') {
+      flyToCart(document.querySelector('[role=dialog] img'))
+      add(p.id, qty)
+    }
+    else {
+      useStore.getState().setCheckout({ buyNow: { key: 'now', kind: 'product', productId: p.id, qty } })
+      navigate('/checkout')
+    }
+    setSheet('')
+  }
+  const liked = useStore((s) => s.wishlist.includes(p?.id))
   const toggle = useStore((s) => s.toggleWishlist)
   const add = useStore((s) => s.addProductToCart)
+  if (!p || p.hidden) return <Screen header={<Header title="Produk" />}><EmptyState icon={Flower2} title="Produk tidak ditemukan" /></Screen>
 
-  if (!p) return <Screen header={<Header title="Produk" />}><EmptyState icon={Flower2} title="Produk tidak ditemukan" /></Screen>
-
-  const composition = Object.values(
-    p.blooms.reduce((acc, b) => {
-      const k = b.type + b.color
-      acc[k] = acc[k] || { ...b, n: 0 }
-      acc[k].n++
-      return acc
-    }, {}),
+  const d = DEPT_BY_ID[p.dept]
+  const info = p.info || [['Ukuran', p.size], ['Tangkai', `±${p.stems}`], ['Kirim', 'H+0 / H+1']]
+  const contents = p.includes || [
+    ...new Set(p.blooms.map((b) => `${FLOWER_BY_ID[b.type].name} ${COLORS[b.color].name.toLowerCase()}`)),
+    `Wrapping ${WRAP_BY_ID[p.wrap].name}`, ...p.fillers.map((f) => FILLER_BY_ID[f].name),
+  ]
+  const pair = PAIR[p.dept].filter((x) => x !== p.id).map((x) => PRODUCT_BY_ID[x]).filter((x) => !x.hidden)
+  const same = onSale().filter((x) => x.dept === p.dept && x.id !== p.id).sort((a, b) => (b.sub === p.sub) - (a.sub === p.sub)).slice(0, 5)
+  const row = (title, list) => (
+    <section className="mt-9"><h2 className="mb-3 font-display text-xl">{title}</h2>
+      <div className="grid grid-cols-2 gap-4">{list.slice(0, 4).map((x) => <ProductCard key={x.id} product={x} />)}</div></section>
   )
-  const related = PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4)
 
   return (
-    <Screen
-      header={<Header title="" right={<CartButton />} />}
-      footer={
-        <div className="flex items-center gap-3">
-          <QuantitySelector value={qty} onChange={setQty} />
-          <Button className="flex-1" onClick={() => add(p.id, qty)}>Tambah · {rupiah(p.price * qty)}</Button>
-        </div>
-      }
-    >
-      <div className="relative mx-5 rounded-[32px] bg-blush px-6 pt-6">
-        <Bouquet blooms={p.blooms} wrapId={p.wrap} fillers={p.fillers} className="mx-auto h-72 w-full animate-pop" title={p.name} />
-        <button onClick={() => toggle(p.id)} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm"
-          aria-label={liked ? 'Hapus dari wishlist' : 'Simpan ke wishlist'} aria-pressed={liked}>
-          <Heart size={20} className={liked ? 'fill-dusty-dark text-dusty-dark' : ''} />
-        </button>
+    <Screen header={<Header title={d.title} right={<CartButton />} />}
+      footer={!stockOf(p) ? <Button full disabled>Stok habis</Button> : <div className="flex gap-3"><Button variant="secondary" className="flex-1 !px-2" onClick={() => setSheet('cart')}>+ Keranjang</Button><Button className="flex-1 !px-2" onClick={() => setSheet('buy')}>Beli Sekarang</Button></div>}>
+      <div className="relative mx-5">
+        <Arch item={p} className="h-[380px] rounded-b-[36px] rounded-t-[180px]" width={800} />
+        <button onClick={() => toggle(p.id)} aria-pressed={liked} aria-label={liked ? 'Hapus dari wishlist' : 'Simpan ke wishlist'} className="absolute bottom-4 right-4 grid h-12 w-12 place-items-center rounded-full bg-white"><Heart size={20} className={liked ? 'fill-dusty-dark text-dusty-dark' : ''} /></button>
       </div>
-
-      <div className="px-5 pb-6 pt-5">
-        <span className="rounded-full bg-sage-soft px-3 py-1 text-xs font-medium text-sage-dark">{CATEGORY_BY_ID[p.category].name}</span>
-        <h1 className="mt-3 font-display text-[28px] leading-tight">{p.name}</h1>
+      <div className="px-5 pb-8 pt-4">
+        <p className="text-center text-xs text-mauve-soft">Foto hanya gambaran, hasil bisa sedikit berbeda</p>
+        <h1 className="mt-4 font-display text-[30px] leading-tight">{p.name}</h1>
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-2xl font-bold tabular-nums">{rupiah(p.price)}</span>
-          <span className="flex items-center gap-1 text-sm text-mauve-soft">
-            <Star size={15} className="fill-[#E8B15A] text-[#E8B15A]" /> <b className="font-medium text-mauve">{p.rating}</b> ({p.reviews} ulasan)
-          </span>
+          <span className="text-3xl font-bold tabular-nums text-berry">{rupiah(p.price)}</span>
+          <span className="flex items-center gap-1 text-sm text-mauve-soft"><Star size={15} className="fill-[#E8B15A] text-[#E8B15A]" /> {p.reviews ? `${p.rating} (${p.reviews} ulasan dummy)` : 'Produk baru'}</span>
         </div>
+        <p className="mt-1 text-sm">{stockOf(p) ? `Stok ${stockOf(p)}` : 'Stok habis'}</p>
         <p className="mt-4 text-[15px] leading-relaxed text-mauve-soft">{p.description}</p>
-
-        <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-          {[
-            [Ruler, 'Ukuran', p.size],
-            [Flower2, 'Tangkai', `±${p.stems}`],
-            [Truck, 'Kirim', 'H+0 / H+1'],
-          ].map(([Icon, l, v]) => (
-            <div key={l} className="rounded-2xl border border-line bg-white px-2 py-3">
-              <Icon size={18} className="mx-auto text-sage-dark" />
-              <p className="mt-1 text-[11px] text-mauve-soft">{l}</p>
-              <p className="text-sm font-bold">{v}</p>
-            </div>
-          ))}
-        </div>
-
-        <h2 className="mt-6 font-bold">Komposisi</h2>
-        <ul className="mt-2 divide-y divide-line rounded-2xl border border-line bg-white text-sm">
-          {composition.map((c) => (
-            <li key={c.type + c.color} className="flex items-center gap-3 px-4 py-3">
-              <span className="h-4 w-4 rounded-full border border-black/10" style={{ background: COLORS[c.color].hex }} />
-              <span className="flex-1">{FLOWER_BY_ID[c.type].name} {COLORS[c.color].name.toLowerCase()}</span>
-              <span className="text-mauve-soft">{FLOWER_BY_ID[c.type].meaning}</span>
-            </li>
-          ))}
-          <li className="flex items-center gap-3 px-4 py-3">
-            <span className="h-4 w-4 rounded-full border border-black/10" style={{ background: WRAP_BY_ID[p.wrap].color }} />
-            <span className="flex-1">Wrapping {WRAP_BY_ID[p.wrap].name}</span>
-          </li>
-          {p.fillers.map((f) => (
-            <li key={f} className="flex items-center gap-3 px-4 py-3"><span className="h-4 w-4 rounded-full bg-sage-soft" /><span>{FILLER_BY_ID[f].name}</span></li>
-          ))}
-        </ul>
-        <p className="mt-3 text-xs text-mauve-soft">Kartu ucapan bisa ditambahkan saat checkout. Ilustrasi dan stok bersifat simulasi.</p>
-
-        <button onClick={() => navigate('/byo')} className="mt-5 w-full rounded-2xl bg-blush p-4 text-left text-sm">
-          <b className="font-medium">Ingin versi sendiri?</b> Rangkai bouquet dengan bunga dan warna pilihanmu di Bloom Your Own →
-        </button>
-
-        {related.length > 0 && (
-          <>
-            <h2 className="mb-3 mt-8 font-display text-xl">Mungkin kamu suka</h2>
-            <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5">
-              {related.map((r) => <ProductCard key={r.id} product={r} className="w-40 shrink-0" />)}
-            </div>
-          </>
-        )}
+        <dl className="mt-5 grid grid-cols-3 divide-x divide-white rounded-3xl py-4 text-center" style={{ background: d.bg }}>
+          {info.map(([l, v]) => <div key={l} className="px-2"><dt className="text-xs">{l}</dt><dd className="mt-0.5 text-sm font-bold">{v}</dd></div>)}
+        </dl>
+        <h2 className="mt-6 font-bold">{p.blooms ? 'Komposisi' : 'Yang kamu dapat'}</h2>
+        <ul className="mt-2 space-y-2 text-sm">{contents.map((c) => <li key={c} className="flex items-center gap-2.5"><Check size={16} className="text-sage-dark" />{c}</li>)}</ul>
+        {p.blooms && <button onClick={() => navigate('/byo')} className="mt-6 w-full rounded-3xl bg-blush p-4 text-left text-sm"><b>Ingin versi sendiri?</b> Rangkai di Bloom Your Own →</button>}
+        {row('Cocok dipadukan', pair)}
+        {row(`Lainnya di ${d.title}`, same)}
       </div>
+      <BottomSheet open={!!sheet} title={p.name} onClose={() => setSheet('')} footer={<Button full onClick={submit}>{sheet === 'cart' ? 'Masukkan Keranjang' : 'Beli Sekarang'}</Button>}>
+        <div className="flex gap-4"><Arch item={p} width={300} className="h-28 w-24 rounded-2xl" /><div><p className="text-xl font-bold">{rupiah(p.price * qty)}</p><p className="mt-1 text-sm text-mauve-soft">{info.map(([, v]) => v).join(' · ')}</p></div></div>
+        <div className="mt-5 flex items-center justify-between"><span className="font-medium">Jumlah</span><QuantitySelector value={qty} max={Math.min(10, stockOf(p))} onChange={setQty} /></div>
+      </BottomSheet>
     </Screen>
   )
 }

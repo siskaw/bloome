@@ -1,5 +1,8 @@
 // Semua data di file ini adalah data dummy untuk kebutuhan prototype.
 
+import { GOODS } from './shop'
+import { PHOTOS } from './photos'
+
 export const COLORS = {
   red: { name: 'Merah', hex: '#C8485C' },
   pink: { name: 'Pink', hex: '#EBA3B6' },
@@ -23,10 +26,10 @@ export const FLOWER_TYPES = [
 
 export const WRAPPINGS = [
   { id: 'kraft', name: 'Kraft Classic', desc: 'Kertas cokelat natural yang hangat', price: 15000, color: '#C9A27E', inner: '#E6CCAE' },
-  { id: 'korean-blush', name: 'Korean Paper Blush', desc: 'Kertas tahan air bernuansa pink lembut', price: 25000, color: '#F0C3CF', inner: '#F8E7EB' },
+  { id: 'korean-blush', name: 'Korean Paper Blush', desc: 'Bernuansa pink lembut', price: 25000, color: '#F0C3CF', inner: '#F8E7EB' },
   { id: 'sage-linen', name: 'Sage Linen', desc: 'Kain linen hijau sage, kesan natural', price: 30000, color: '#A8B59A', inner: '#D3DBC9' },
   { id: 'ivory-satin', name: 'Ivory Satin', desc: 'Satin gading dengan kilau halus', price: 35000, color: '#EFE2CF', inner: '#FFF8F2' },
-  { id: 'mauve-velvet', name: 'Mauve Velvet', desc: 'Beludru mauve untuk momen istimewa', price: 40000, color: '#8A6670', inner: '#B79AA2' },
+  { id: 'mauve-velvet', name: 'Mauve Velvet', desc: 'Beludru mauve tua untuk momen istimewa', price: 40000, color: '#8A6670', inner: '#B79AA2' },
 ]
 
 export const FILLERS = [
@@ -54,7 +57,7 @@ export const CATEGORIES = [
 const b = (spec) =>
   spec.flatMap(([type, color, n]) => Array.from({ length: n }, () => ({ type, color })))
 
-export const PRODUCTS = [
+const BOUQUETS = [
   {
     id: 'blush-whisper', name: 'Blush Whisper', price: 185000, category: 'birthday', bestSeller: true,
     wrap: 'korean-blush', fillers: ['babys-breath'], size: 'M', stems: 10, rating: 4.9, reviews: 214,
@@ -141,6 +144,8 @@ export const PRODUCTS = [
   },
 ]
 
+const FOR = { birthday: ['mom', 'friend', 'partner'], graduation: ['friend'], anniversary: ['partner'], 'just-because': ['friend', 'work', 'teacher', 'mom'] }
+export const PRODUCTS = [...BOUQUETS.map((p) => ({ ...p, dept: 'flowers', sub: p.category, recipients: FOR[p.category] })), ...GOODS]
 export const PRODUCT_BY_ID = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]))
 export const FLOWER_BY_ID = Object.fromEntries(FLOWER_TYPES.map((f) => [f.id, f]))
 export const WRAP_BY_ID = Object.fromEntries(WRAPPINGS.map((w) => [w.id, w]))
@@ -148,14 +153,14 @@ export const FILLER_BY_ID = Object.fromEntries(FILLERS.map((f) => [f.id, f]))
 export const CARD_BY_ID = Object.fromEntries(CARD_DESIGNS.map((c) => [c.id, c]))
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]))
 
-export const productFlowers = (p) => [...new Set(p.blooms.map((x) => x.type))]
-export const productColors = (p) => [...new Set(p.blooms.map((x) => x.color))]
+export const productFlowers = (p) => [...new Set((p.blooms || []).map((x) => x.type))]
+export const productColors = (p) => p.colors || [...new Set(p.blooms.map((x) => x.color))]
 
 export const ORDER_STAGES = [
   { id: 'placed', name: 'Order Placed', desc: 'Pesanan diterima toko' },
-  { id: 'preparing', name: 'Preparing', desc: 'Florist sedang merangkai bunga' },
-  { id: 'ready', name: 'Ready to Ship', desc: 'Bouquet siap diantar kurir' },
-  { id: 'delivered', name: 'Delivered', desc: 'Bunga sudah sampai di penerima' },
+  { id: 'preparing', name: 'Preparing', desc: 'Pesanan sedang disiapkan' },
+  { id: 'ready', name: 'Ready to Ship', desc: 'Pesanan siap diantar kurir' },
+  { id: 'delivered', name: 'Delivered', desc: 'Pesanan sudah sampai di penerima' },
 ]
 
 export const TIME_SLOTS = ['09.00–12.00', '12.00–15.00', '15.00–18.00', '18.00–21.00']
@@ -166,12 +171,25 @@ export const PAYMENT_METHODS = [
   { id: 'cod', name: 'Bayar di Tempat', desc: 'Bayar saat bunga diterima (simulasi)' },
 ]
 
+export const PROVIDERS = {
+  va: ['BCA', 'Mandiri', 'BNI', 'BRI', 'BSI', 'Permata', 'CIMB Niaga'],
+  ewallet: ['GoPay', 'OVO', 'DANA', 'ShopeePay', 'LinkAja'],
+}
+
 export const VOUCHERS = {
   BLOOMFIRST: { code: 'BLOOMFIRST', label: 'Diskon 10% (maks. Rp30.000)', type: 'percent', value: 10, max: 30000 },
   ONGKIRFREE: { code: 'ONGKIRFREE', label: 'Gratis ongkir', type: 'shipping' },
 }
 
-export const SHIPPING = { regular: 15000, sameDay: 30000 }
+// Tarif dummy. Pelanggan memilih kurir saat checkout; pemilik mengirim sesuai pilihan itu.
+export const COURIERS = [
+  { id: 'bloome', name: 'Kurir BLOOMÉ', fee: 15000, desc: 'Kurir toko, khusus bunga' },
+  { id: 'sicepat', name: 'SiCepat', fee: 16000, desc: 'Reguler, mulai besok' },
+  { id: 'jne', name: 'JNE', fee: 18000, desc: 'Reguler, mulai besok' },
+  { id: 'grab', name: 'GrabExpress', fee: 28000, desc: 'Sampai hari ini', sameDay: true },
+  { id: 'gosend', name: 'GoSend', fee: 30000, desc: 'Sampai hari ini', sameDay: true },
+]
+export const COURIER_BY_ID = Object.fromEntries(COURIERS.map((c) => [c.id, c]))
 
 export const OCCASIONS = [
   { id: 'birthday', name: 'Ulang tahun', category: 'birthday' },
@@ -188,3 +206,26 @@ export const NOTE_TEMPLATES = [
   'Terima kasih untuk semuanya. Kamu berarti banyak.',
   'Just because. Semoga bunga ini bikin kamu senyum hari ini.',
 ]
+
+// ---- Perubahan dari pemilik toko ----
+const ORIGINAL = { ...PHOTOS }
+export const originalPhoto = (id) => ORIGINAL[id]
+const BASE = PRODUCTS.map((p) => ({ ...p }))
+export const DEFAULT_VOUCHERS = Object.values(VOUCHERS).map((v) => ({ ...v, active: true }))
+export const DEFAULT_STOCK = 20
+export const stockOf = (p) => p.stock ?? DEFAULT_STOCK
+export const onSale = () => PRODUCTS.filter((p) => !p.hidden)
+
+// Terapkan harga, stok, produk baru, dan voucher ke katalog yang dibaca semua layar.
+export function applyShop({ catalog, added, vouchers }) {
+  PRODUCTS.length = 0
+  for (const k of Object.keys(PRODUCT_BY_ID)) delete PRODUCT_BY_ID[k]
+  for (const p of [...added, ...BASE]) {
+    const next = { ...p, ...catalog[p.id] }
+    PRODUCTS.push(next)
+    PRODUCT_BY_ID[p.id] = next
+    PHOTOS[p.id] = next.photo || p.photo || ORIGINAL[p.id]
+  }
+  for (const k of Object.keys(VOUCHERS)) delete VOUCHERS[k]
+  for (const v of vouchers) if (v.active) VOUCHERS[v.code] = v
+}

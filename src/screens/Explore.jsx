@@ -4,7 +4,9 @@ import { Search, SlidersHorizontal, SearchX, X } from 'lucide-react'
 import { Screen, CartButton } from '../components/layout'
 import { BottomSheet, Button, Chip, EmptyState } from '../components/ui'
 import ProductCard from '../components/ProductCard'
-import { CATEGORIES, CATEGORY_BY_ID, COLORS, FLOWER_BY_ID, FLOWER_TYPES, PRODUCTS, productColors, productFlowers } from '../data/catalog'
+import MenuIcon from '../components/MenuIcon'
+import { DEPTS, DEPT_BY_ID } from '../data/shop'
+import { COLORS, FLOWER_BY_ID, FLOWER_TYPES, PRODUCTS, onSale, productColors, productFlowers } from '../data/catalog'
 
 const PRICE_RANGES = [
   { id: 'lt100', label: '< Rp100rb', test: (p) => p < 100000 },
@@ -21,7 +23,7 @@ const SORTS = [
 
 function searchText(p) {
   return [
-    p.name, p.description, CATEGORY_BY_ID[p.category].name, CATEGORY_BY_ID[p.category].label,
+    p.name, p.description, DEPT_BY_ID[p.dept].title, p.sub, DEPT_BY_ID[p.dept].subs.find(([s]) => s === p.sub)[1], ...(p.includes || []),
     ...productFlowers(p).map((f) => FLOWER_BY_ID[f].name + ' ' + f),
     ...productColors(p).map((c) => COLORS[c].name + ' ' + c),
   ].join(' ').toLowerCase()
@@ -31,23 +33,23 @@ export default function Explore() {
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') || '')
   const [sheet, setSheet] = useState(false)
-  const category = params.get('category') || ''
+  const sub = params.get('category') || params.get('sub') || ''
+  const dept = params.get('dept') || (params.get('category') ? 'flowers' : '')
   const [filters, setFilters] = useState({ flowers: [], colors: [], price: '', sort: params.get('sort') || 'popular' })
   const [draft, setDraft] = useState(filters)
 
-  const setCategory = (c) => {
-    const next = new URLSearchParams(params)
-    c ? next.set('category', c) : next.delete('category')
-    next.delete('focus')
-    setParams(next, { replace: true })
+  const go = (d, s = '') => {
+    if (d && d !== 'flowers') setFilters((f) => ({ ...f, flowers: [] }))
+    setParams({ ...(d && { dept: d }), ...(s && { sub: s }) }, { replace: true })
   }
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     const terms = q.split(/\s+/).filter(Boolean)
     const range = PRICE_RANGES.find((r) => r.id === filters.price)
-    return PRODUCTS.filter((p) => {
-      if (category && p.category !== category) return false
+    return onSale().filter((p) => {
+      if (dept && p.dept !== dept) return false
+      if (sub && p.sub !== sub) return false
       if (terms.length) {
         const t = searchText(p)
         if (!terms.every((term) => t.includes(term))) return false
@@ -57,7 +59,7 @@ export default function Explore() {
       if (range && !range.test(p.price)) return false
       return true
     }).sort(SORTS.find((s) => s.id === filters.sort).fn)
-  }, [query, category, filters])
+  }, [query, dept, sub, filters])
 
   const activeCount = filters.flowers.length + filters.colors.length + (filters.price ? 1 : 0)
   const toggle = (key, v) => setDraft({ ...draft, [key]: draft[key].includes(v) ? draft[key].filter((x) => x !== v) : [...draft[key], v] })
@@ -66,7 +68,7 @@ export default function Explore() {
     setFilters(clean)
     setDraft(clean)
     setQuery('')
-    setCategory('')
+    go('')
   }
 
   return (
@@ -83,7 +85,7 @@ export default function Explore() {
               autoFocus={params.get('focus') === '1'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Mawar, tulip, pink…"
+              placeholder="Mawar, vas, lilin, kado…"
               className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-mauve-soft/60 focus:outline-none"
               aria-label="Cari produk"
             />
@@ -94,10 +96,12 @@ export default function Explore() {
             {activeCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-dusty text-[11px] font-bold text-mauve-ink">{activeCount}</span>}
           </button>
         </div>
-        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
-          <Chip active={!category} onClick={() => setCategory('')}>Semua</Chip>
-          {CATEGORIES.map((c) => <Chip key={c.id} active={category === c.id} onClick={() => setCategory(c.id)}>{c.name}</Chip>)}
+      </div>
+      <div className="px-5 pb-4">
+        <div className="grid grid-cols-5 gap-1 rounded-[28px] bg-white px-1 py-4">
+          {DEPTS.map((d) => <button key={d.id} aria-pressed={dept === d.id} onClick={() => go(dept === d.id ? '' : d.id)} className="group"><MenuIcon id={d.id} label={d.name} bg={d.bg} active={dept === d.id} /></button>)}
         </div>
+        {dept && <div className="mt-4 grid grid-cols-4 gap-1">{DEPT_BY_ID[dept].subs.map(([id, l]) => <button key={id} aria-pressed={sub === id} onClick={() => go(dept, sub === id ? '' : id)} className="group"><MenuIcon id={id} label={l} bg={DEPT_BY_ID[dept].bg} active={sub === id} /></button>)}</div>}
       </div>
 
       <div className="px-5 pb-8">
@@ -105,7 +109,7 @@ export default function Explore() {
           {results.length} produk · {SORTS.find((s) => s.id === filters.sort).label}
         </p>
         {results.length ? (
-          <div className="grid grid-cols-2 gap-3">{results.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <div className="grid grid-cols-2 gap-4">{results.map((p) => <ProductCard key={p.id} product={p} />)}</div>
         ) : (
           <EmptyState icon={SearchX} title="Belum ada yang cocok" desc="Coba kata kunci lain atau kurangi filter yang dipilih."
             action={<Button variant="secondary" onClick={resetAll}>Reset pencarian</Button>} />
@@ -119,8 +123,8 @@ export default function Explore() {
         </div>}>
         <h4 className="mb-2 mt-2 text-sm font-bold">Urutkan</h4>
         <div className="flex flex-wrap gap-2">{SORTS.map((s) => <Chip key={s.id} active={draft.sort === s.id} onClick={() => setDraft({ ...draft, sort: s.id })}>{s.label}</Chip>)}</div>
-        <h4 className="mb-2 mt-5 text-sm font-bold">Jenis bunga</h4>
-        <div className="flex flex-wrap gap-2">{FLOWER_TYPES.map((f) => <Chip key={f.id} active={draft.flowers.includes(f.id)} onClick={() => toggle('flowers', f.id)}>{f.name}</Chip>)}</div>
+        {(!dept || dept === 'flowers') && <><h4 className="mb-2 mt-5 text-sm font-bold">Jenis bunga</h4>
+        <div className="flex flex-wrap gap-2">{FLOWER_TYPES.map((f) => <Chip key={f.id} active={draft.flowers.includes(f.id)} onClick={() => toggle('flowers', f.id)}>{f.name}</Chip>)}</div></>}
         <h4 className="mb-2 mt-5 text-sm font-bold">Warna</h4>
         <div className="flex flex-wrap gap-2">
           {Object.entries(COLORS).map(([id, c]) => (

@@ -1,12 +1,13 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { ChevronLeft, Compass, Heart, Home, ShoppingBag, User } from 'lucide-react'
-import { useCartCount } from '../store'
+import { ChevronLeft, ClipboardList, Compass, Heart, Home, ShoppingBag, User } from 'lucide-react'
+import { useCartCount, useStore } from '../store'
+import { isActive as orderActive } from '../lib/orders'
 
 export function Screen({ header, footer, children, nav, className = '' }) {
   return (
     <div className="flex h-full flex-col bg-ivory">
       {header}
-      <main className={`scroll-area flex-1 overflow-y-auto ${className}`}>{children}</main>
+      <main className={`scroll-area flex-1 overflow-y-auto overflow-x-hidden ${className}`}>{children}</main>
       {footer && <div className="border-t border-line bg-white/95 px-5 py-3 backdrop-blur">{footer}</div>}
       {nav && <BottomNav />}
     </div>
@@ -16,7 +17,7 @@ export function Screen({ header, footer, children, nav, className = '' }) {
 export function Header({ title, back = true, backTo, right, subtitle }) {
   const navigate = useNavigate()
   const goBack = () => {
-    if (backTo) navigate(backTo)
+    if (backTo) navigate(backTo, { replace: true })
     else if (window.history.state?.idx > 0) navigate(-1)
     else navigate('/home')
   }
@@ -42,10 +43,10 @@ export function CartButton() {
   const count = useCartCount()
   const navigate = useNavigate()
   return (
-    <button onClick={() => navigate('/cart')} className="relative grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-blush" aria-label={`Keranjang, ${count} item`}>
+    <button data-cart onClick={() => navigate('/cart')} className="relative grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm hover:bg-blush" aria-label={`Keranjang, ${count} item`}>
       <ShoppingBag size={20} />
       {count > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-mauve px-1 text-[11px] font-bold text-white">
+        <span key={count} className="bump absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold text-white">
           {count}
         </span>
       )}
@@ -56,25 +57,28 @@ export function CartButton() {
 const tabs = [
   { to: '/home', label: 'Home', icon: Home },
   { to: '/explore', label: 'Explore', icon: Compass },
+  { to: '/orders', label: 'Pesanan', icon: ClipboardList },
   { to: '/wishlist', label: 'Wishlist', icon: Heart },
   { to: '/profile', label: 'Profile', icon: User },
 ]
 
 export function BottomNav() {
+  const active = useStore((s) => s.orders.filter(orderActive).length)
   return (
-    <nav className="grid shrink-0 grid-cols-4 border-t border-line bg-white pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5">
+    <nav className="grid shrink-0 grid-cols-5 rounded-t-[28px] bg-white pb-[max(env(safe-area-inset-bottom),6px)] pt-2 shadow-[0_-6px_24px_rgba(91,69,75,0.08)]">
       {tabs.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
           className={({ isActive }) =>
-            `flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium transition-colors ${isActive ? 'text-mauve' : 'text-mauve-soft/70 hover:text-mauve'}`
+            `flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium transition-colors ${isActive ? 'text-berry font-bold' : 'text-mauve-soft hover:text-mauve'}`
           }
         >
           {({ isActive }) => (
             <>
-              <span className={`grid h-8 w-14 place-items-center rounded-full ${isActive ? 'bg-blush' : ''}`}>
+              <span className={`relative grid h-8 w-14 place-items-center rounded-full transition ${isActive ? 'bump bg-berry text-white' : ''}`}>
                 <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
+                {to === '/orders' && active > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-[10px] font-bold text-mauve-ink">{active}</span>}
               </span>
               {label}
             </>
