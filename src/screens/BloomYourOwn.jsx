@@ -7,8 +7,10 @@ import Bouquet from '../components/Bouquet'
 import { exampleFor, FlowerPhoto, Photo } from '../components/ItemArt'
 import { FILLER_PHOTOS, WRAP_PHOTOS } from '../data/photos'
 import GreetingCard from '../components/GreetingCard'
+import { ReviewList } from './Talk'
 import { useStore } from '../store'
-import { COLORS, FILLERS, FLOWER_BY_ID, FLOWER_TYPES, WRAP_BY_ID, WRAPPINGS } from '../data/catalog'
+import { COLORS, FILLERS, FLOWER_BY_ID, FLOWER_TYPES, stemsLeft, WRAP_BY_ID, WRAPPINGS } from '../data/catalog'
+import { giftLink, kindsOf } from '../lib/gift'
 import { customBreakdown, draftBlooms, totalStems } from '../lib/pricing'
 import { rupiah } from '../lib/format'
 
@@ -108,6 +110,7 @@ export function ByoIntro() {
             </li>
           ))}
         </ol>
+        <ReviewList custom />
       </div>
     </Screen>
   )
@@ -125,6 +128,7 @@ export function ByoFlowers() {
     setPicker(existing ? { ...existing, editing: true } : { typeId, colorId: t.colors[0], qty: 3 })
   }
   const t = picker && FLOWER_BY_ID[picker.typeId]
+  const left = picker ? stemsLeft(picker.typeId, picker.colorId) : 0
 
   return (
     <Screen header={<Header title="Pilih bunga" subtitle="Langkah 1 dari 5" backTo="/byo" right={<CloseByo />} />}
@@ -171,7 +175,7 @@ export function ByoFlowers() {
 
       <BottomSheet open={!!picker} title={t?.name || ''} onClose={() => setPicker(null)}
         footer={
-          <Button full onClick={() => {
+          <Button full disabled={!left} onClick={() => {
             if (picker.editing && (picker.origColor ?? picker.colorId) !== picker.colorId) remove(picker.typeId, picker.origColor)
             upsert({ typeId: picker.typeId, colorId: picker.colorId, qty: picker.qty })
             setPicker(null)
@@ -187,17 +191,17 @@ export function ByoFlowers() {
             <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Warna bunga">
               {t.colors.map((c) => (
                 <button key={c} role="radio" aria-checked={picker.colorId === c}
-                  onClick={() => setPicker({ ...picker, origColor: picker.origColor ?? picker.colorId, colorId: c })}
+                  onClick={() => setPicker({ ...picker, origColor: picker.origColor ?? picker.colorId, colorId: c, qty: Math.max(1, Math.min(picker.qty, stemsLeft(picker.typeId, c))) })}
                   className="flex flex-col items-center gap-1 text-xs">
                   <span className={`grid h-[66px] w-[66px] place-items-center rounded-full border-2 ${picker.colorId === c ? 'border-mauve' : 'border-transparent'}`}>
                     <FlowerPhoto typeId={picker.typeId} colorId={c} className="h-14 w-14 rounded-full" />
                   </span>
-                  {COLORS[c].name}
+                  {COLORS[c].name}{!stemsLeft(picker.typeId, c) && ' (habis)'}
                 </button>
               ))}
             </div>
-            <h4 className="mb-2 mt-5 text-sm font-bold">Jumlah tangkai</h4>
-            <QuantitySelector value={picker.qty} min={1} max={24} onChange={(qty) => setPicker({ ...picker, qty })} />
+            <h4 className="mb-2 mt-5 text-sm font-bold">Jumlah tangkai <span className="font-normal">({left ? `stok ${left}` : 'habis'})</span></h4>
+            <QuantitySelector value={picker.qty} min={1} max={Math.max(1, Math.min(24, left))} onChange={(qty) => setPicker({ ...picker, qty })} />
           </>
         )}
       </BottomSheet>
@@ -293,6 +297,10 @@ export function ByoPreview() {
           <div className="w-28 shrink-0 text-xs"><Photo id={WRAP_PHOTOS[draft.wrappingId]} width={300} ratio={1} className="mb-1.5 h-28 w-28 rounded-2xl" />{WRAP_BY_ID[draft.wrappingId].name}</div>
           {draft.fillers.map((x) => <div key={x} className="w-28 shrink-0 text-xs"><Photo id={FILLER_PHOTOS[x]} width={300} ratio={1} className="mb-1.5 h-28 w-28 rounded-2xl" />{FILLERS.find((y) => y.id === x).name}</div>)}
         </div>
+
+        <section className="mt-5 rounded-3xl bg-marigold p-5"><h2 className="font-display text-2xl">Arti buketmu</h2><ul className="mt-3 space-y-2">{kindsOf(blooms).map((k) => <li key={k} className="flex items-center gap-3 text-sm"><FlowerPhoto typeId={k} colorId={blooms.find((b) => b.type === k).color} className="h-11 w-11 rounded-full" /><span><b>{FLOWER_BY_ID[k].name}</b><br />{FLOWER_BY_ID[k].meaning}</span></li>)}</ul></section>
+
+        {draft.card && <a href={giftLink(draft.card, { custom: { ...draft, blooms } })} target="_blank" rel="noreferrer" className="mt-4 grid min-h-12 place-items-center rounded-full bg-berry px-5 font-bold text-white">Lihat kartu hidup penerima</a>}
 
         <section className="mt-5 rounded-3xl border border-line bg-white p-4">
           <div className="flex items-center justify-between"><h2 className="font-bold">Bunga</h2>{editLink('/byo/flowers')}</div>

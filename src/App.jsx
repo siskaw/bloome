@@ -12,6 +12,8 @@ import ProductDetail from './screens/ProductDetail'
 import { ByoIntro, ByoFlowers, ByoWrapping, ByoPreview } from './screens/BloomYourOwn'
 import BloomNotes from './screens/BloomNotes'
 import Payment from './screens/Payment'
+import Gift from './screens/Gift'
+import { Chat, OwnerChat, OwnerTalk } from './screens/Talk'
 import Shop from './screens/Shop'
 import ByoArrange from './screens/Arrange'
 import Budget from './screens/Budget'
@@ -69,7 +71,7 @@ function RoleGuard({ children }) {
     const t = setInterval(sweep, 5000)
     return () => clearInterval(t)
   }, [])
-  return owner && !pathname.startsWith('/owner') ? <Navigate to="/owner" replace /> : children
+  return owner && !pathname.startsWith('/owner') && !pathname.startsWith('/card/') ? <Navigate to="/owner" replace /> : children
 }
 
 function StatusBar() {
@@ -107,6 +109,10 @@ export default function App() {
               <Route path="/byo/preview" element={<ByoPreview />} />
               <Route path="/notes" element={<BloomNotes />} />
               <Route path="/shop/:dept" element={<Shop />} />
+              <Route path="/card/:code" element={<Gift />} />
+              <Route path="/chat" element={<RequireAuth><Chat /></RequireAuth>} />
+              <Route path="/owner/talk" element={<RequireOwner><OwnerTalk /></RequireOwner>} />
+              <Route path="/owner/chat/:email" element={<RequireOwner><OwnerChat /></RequireOwner>} />
               <Route path="/budget" element={<Budget />} />
               <Route path="/wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
               <Route path="/cart" element={<Cart />} />

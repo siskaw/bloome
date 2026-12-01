@@ -7,7 +7,7 @@ import Bouquet from '../components/Bouquet'
 import { FlowerPhoto } from '../components/ItemArt'
 import { CloseByo, StepBar, TotalFooter } from './BloomYourOwn'
 import { useStore } from '../store'
-import { COLORS, FLOWER_BY_ID, FLOWER_TYPES } from '../data/catalog'
+import { COLORS, FLOWER_BY_ID, FLOWER_TYPES, stemsLeft } from '../data/catalog'
 import { addStem, addToZone, clamp, MAX_STEMS, placeName, TEMPLATES } from '../lib/arrange'
 import { draftBlooms } from '../lib/pricing'
 import { rupiah } from '../lib/format'
@@ -42,7 +42,10 @@ export default function ByoArrange() {
     setUndo(undo.slice(0, -1))
     setSel(null)
   }
+  const used = saved.filter((b) => b.type === brush.type && b.color === brush.color).length
+  const left = stemsLeft(brush.type, brush.color) - used
   const full = () => {
+    if (left <= 0) { showToast(`Stok ${FLOWER_BY_ID[brush.type].name.toLowerCase()} ${COLORS[brush.color].name.toLowerCase()} habis`); return true }
     if (saved.length < MAX_STEMS) return false
     showToast(`Maksimal ${MAX_STEMS} tangkai`)
     return true
@@ -144,8 +147,9 @@ export default function ByoArrange() {
           </div>
           <div className="mt-3 flex items-center gap-2">
             {type.colors.map((c) => <button key={c} aria-label={COLORS[c].name} aria-pressed={brush.color === c} onClick={() => setBrush({ ...brush, color: c })} className={`grid h-11 w-11 place-items-center rounded-full border-[3px] transition active:scale-[.97] ${brush.color === c ? 'border-berry' : 'border-transparent'}`}><span className="h-8 w-8 rounded-full border border-black/15" style={{ background: COLORS[c].hex }} /></button>)}
-            <span className="ml-auto text-sm font-bold">{rupiah(type.price)}/tangkai</span>
+            <span className="ml-auto text-right text-sm"><b>{rupiah(type.price)}/tangkai</b><br />Sisa {Math.max(0, left)}</span>
           </div>
+          <p key={brush.type} className="animate-fade-up mt-2 rounded-2xl bg-marigold px-4 py-3 text-sm"><b>{type.name}:</b> {type.meaning}</p>
         </section>
         <section>
           <h2 className="mb-2 font-bold">Taruh {type.name.toLowerCase()} di</h2>

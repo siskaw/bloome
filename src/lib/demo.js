@@ -1,6 +1,7 @@
 // Data contoh untuk tombol "Coba sebagai". Semua orang dan pesanan di sini fiktif.
 import { PRODUCT_BY_ID } from '../data/catalog'
 import { DEPT_BY_ID } from '../data/shop'
+import { reconcile, tidy } from './arrange'
 import { addDays, toISODate } from './format'
 
 export const DEMO = { customer: 'alya@demo.bloome.test', owner: 'pemilik@demo.bloome.test' }
@@ -25,23 +26,35 @@ function order(n, addr, products, stage, hours, extra = {}) {
   }
 }
 
+function customOrder() {
+  const flowers = [{ typeId: 'sunflower', colorId: 'yellow', qty: 3 }, { typeId: 'rose', colorId: 'red', qty: 4 }]
+  const blooms = tidy(reconcile(flowers))
+  const card = { designId: 'blush', to: 'Mama', message: 'Selamat ulang tahun, Ma. Semoga harimu secerah bunga ini.', from: 'Alya' }
+  const price = 187000 // 3×20.000 + 4×18.000 + wrapping 25.000 + baby's breath 15.000 + kartu 5.000 + merangkai 10.000
+  const custom = { name: 'Custom Bouquet', flowers, wrappingId: 'korean-blush', fillers: ['babys-breath'], card, blooms, price, lines: [] }
+  const base = order(8, ALYA, [], 1, 1)
+  return { ...base, items: [{ key: 'demo-8', kind: 'custom', custom, qty: 1, unitPrice: price, view: { name: custom.name, sub: '3 Bunga Matahari kuning, 4 Mawar merah', blooms, wrap: custom.wrappingId, fillers: custom.fillers, card } }], subtotal: price, total: price + 15000 }
+}
+
 export function demoAccounts() {
   const ship = { courier: 'Kurir BLOOMÉ', resi: 'BLM000000004' }
   const alya = [
     order(1, ALYA, [['lilin-peony', 1]], 0, 0, { paid: false }),
     order(2, ALYA, [['tulip-garden', 1], ['card-set', 1]], 0, 2, { message: 'Tolong kirim tepat waktu ya' }),
+    customOrder(),
     order(4, ALYA, [['vas-luna', 1]], 2, 5, ship),
-    order(6, ALYA, [['blush-whisper', 1]], 3, 30, { ...ship, rating: 5 }),
+    order(6, ALYA, [['blush-whisper', 1]], 3, 30, { ...ship, rating: 5, review: 'Bunganya segar dan wanginya lembut. Suka!' }),
   ]
   const nadia = [
     order(3, NADIA, [['forever-red', 1]], 1, 3, { payment: 'ewallet', provider: 'DANA' }),
     order(5, NADIA, [['hampers-sunday', 1]], 1, 4, { cancelRequest: 'Ingin mengubah pesanan' }),
-    order(7, NADIA, [['kit-first-bloom', 2]], 3, 28, { payment: 'cod', provider: undefined, ...ship }),
+    order(7, NADIA, [['kit-first-bloom', 2]], 3, 28, { payment: 'cod', provider: undefined, ...ship, rating: 4, review: 'Panduannya jelas, cocok buat pemula.' }),
   ]
   const next = addDays(new Date(), 6)
   return {
     [DEMO.customer]: {
       name: 'Alya', demo: true, role: 'customer',
+      chat: [{ from: 'c', text: 'Kak, buket mataharinya bisa dikasih lebih banyak daun?', at: ago(0.5), ref: { type: 'order', id: 'DEMO-0008' } }], readC: ago(0),
       data: {
         orders: alya, addresses: [ALYA], wishlist: ['dome-rose', 'lavender-letter'],
         cart: [{ key: 'demo-c1', kind: 'product', productId: 'mug-daisy', qty: 1 }, { key: 'demo-c2', kind: 'product', productId: 'dried-mix', qty: 2 }],

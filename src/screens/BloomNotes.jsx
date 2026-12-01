@@ -5,8 +5,9 @@ import { Header, Screen } from '../components/layout'
 import { Button, Field, inputCls } from '../components/ui'
 import GreetingCard from '../components/GreetingCard'
 import { CloseByo, StepBar } from './BloomYourOwn'
-import { useStore } from '../store'
-import { CARD_DESIGNS, NOTE_TEMPLATES } from '../data/catalog'
+import { isSelected, useStore } from '../store'
+import { kindsOf, meaningText } from '../lib/gift'
+import { CARD_DESIGNS, NOTE_TEMPLATES, PRODUCT_BY_ID } from '../data/catalog'
 import { rupiah } from '../lib/format'
 
 const MAX = 200
@@ -21,9 +22,11 @@ export default function BloomNotes() {
   const orderCard = useStore((s) => s.orderCard)
   const setOrderCard = useStore((s) => s.setOrderCard)
   // Nama penerima dan pengirim diisi otomatis dari data yang sudah ada.
-  const { checkout, addresses, user } = useStore()
+  const { checkout, addresses, user, cart } = useStore()
   const recipient = (addresses.find((a) => a.id === checkout.addrId) || addresses[0])?.recipient
   const initial = (forOrder ? orderCard : draft.card) || { designId: 'ivory', to: (forOrder && recipient) || '', message: '', from: user?.email ? user.name : '' }
+  const flowers = forOrder ? (checkout.buyNow ? [checkout.buyNow] : cart.filter(isSelected)).flatMap((i) => i.custom?.flowers.map((f) => ({ type: f.typeId })) || PRODUCT_BY_ID[i.productId]?.blooms || []) : draft.flowers.map((f) => ({ type: f.typeId }))
+  const meaning = flowers.length ? meaningText(kindsOf(flowers)) : ''
   const [card, setCard] = useState(initial)
   const [error, setError] = useState('')
 
@@ -79,6 +82,7 @@ export default function BloomNotes() {
             <textarea className={`${inputCls} min-h-28 resize-none`} value={card.message} onChange={set('message')} placeholder="Tulis ucapanmu…" />
           </Field>
           <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+            {meaning && <button onClick={() => { setError(''); setCard({ ...card, message: meaning }) }} className="shrink-0 rounded-full bg-marigold px-4 py-2 text-xs font-bold">Pakai arti bunga</button>}
             {NOTE_TEMPLATES.map((t) => (
               <button key={t} onClick={() => { setError(''); setCard({ ...card, message: t }) }} className="max-w-56 shrink-0 truncate rounded-full bg-blush px-3 py-2 text-xs">
                 {t}

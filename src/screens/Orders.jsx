@@ -2,11 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Check, CheckCircle2, ChevronRight, ClipboardList, MapPin, Star } from 'lucide-react'
 import { CartButton, Header, Screen } from '../components/layout'
-import { BottomSheet, Button, EmptyState, Modal, SimBadge } from '../components/ui'
+import { BottomSheet, Button, EmptyState, Modal, SimBadge, inputCls } from '../components/ui'
 import ItemArt from '../components/ItemArt'
 import GreetingCard from '../components/GreetingCard'
 import { useStore } from '../store'
 import { ORDER_STAGES, PAYMENT_METHODS } from '../data/catalog'
+import { GiftQR } from './Gift'
+import { ChatButton, Stars } from './Talk'
+import { giftsOf } from '../lib/gift'
+import { needsProof, proofLeft, proofState } from '../lib/proof'
 import { cancelReason, clock, ORDER_TABS, orderStatus, payLeft, TAB_LABEL } from '../lib/orders'
 import { formatDate, formatDateTime, rupiah } from '../lib/format'
 
@@ -38,6 +42,7 @@ function Actions({ order, status, detail }) {
   const [sheet, setSheet] = useState('')
   const [reason, setReason] = useState(REASONS[0])
   const [stars, setStars] = useState(5)
+  const [review, setReview] = useState('')
   const open = (tab) => navigate(`/orders?tab=${tab}`, { replace: true })
   const again = <Button size="sm" variant="secondary" className="!h-11" onClick={() => { buyAgain(order.id); navigate('/cart') }}>Beli lagi</Button>
   const cancel = <Button size="sm" variant="secondary" className="!h-11" onClick={() => setSheet('cancel')}>Batalkan</Button>
@@ -46,9 +51,9 @@ function Actions({ order, status, detail }) {
     <>
       <div className="flex flex-wrap justify-end gap-2">
         {status === 'unpaid' && <>{cancel}{main('Bayar sekarang', () => navigate(`/order/${order.id}/pay`))}</>}
-        {status === 'packed' && <>{order.cancelRequest ? <span className="flex h-11 items-center text-sm">Menunggu persetujuan batal</span> : order.cancelRejected ? <span className="flex h-11 items-center text-sm">Pembatalan ditolak toko</span> : cancel}{!detail && main('Lihat rincian', () => navigate(`/order/${order.id}`))}</>}
+        {status === 'packed' && <>{order.cancelRequest ? <span className="flex h-11 items-center text-sm">Menunggu persetujuan batal</span> : order.cancelRejected ? <span className="flex h-11 items-center text-sm">Pembatalan ditolak toko</span> : cancel}{!detail && main(proofState(order) === 'wait' ? 'Cek foto buket' : 'Lihat rincian', () => navigate(`/order/${order.id}`))}</>}
         {status === 'shipped' && <>{!detail && <Button size="sm" variant="secondary" className="!h-11" onClick={() => navigate(`/order/${order.id}`)}>Lacak</Button>}{main('Pesanan diterima', () => setSheet('receive'))}</>}
-        {status === 'done' && <>{again}{order.rating ? <span className="flex h-11 items-center gap-1 px-2 text-sm"><Star size={16} className="fill-[#E8B15A] text-[#E8B15A]" /> {order.rating}/5</span> : main('Nilai', () => setSheet('rate'))}</>}
+        {status === 'done' && <>{again}{order.rating ? <span className="flex h-11 items-center gap-1 px-2 text-sm"><Star size={16} className="fill-[#E8B15A] text-[#E8B15A]" /> {order.rating}/5</span> : main('Beri ulasan', () => setSheet('rate'))}</>}
         {status === 'cancelled' && again}
       </div>
       <BottomSheet open={sheet === 'cancel'} title="Alasan pembatalan" onClose={() => setSheet('')}
@@ -56,15 +61,48 @@ function Actions({ order, status, detail }) {
         {REASONS.map((r) => <label key={r} className="flex min-h-12 items-center gap-3"><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="h-5 w-5 accent-[#5B454B]" />{r}</label>)}
         {order.paid !== false && order.payment !== 'cod' && <p className="mt-2 text-sm text-mauve-soft">Dana simulasi dikembalikan ke {order.provider}.</p>}
       </BottomSheet>
-      <BottomSheet open={sheet === 'rate'} title="Nilai pesanan" onClose={() => setSheet('')}
-        footer={<Button full onClick={() => { rateOrder(order.id, stars); setSheet('') }}>Kirim penilaian</Button>}>
+      <BottomSheet open={sheet === 'rate'} title="Tulis ulasan" onClose={() => setSheet('')}
+        footer={<Button full onClick={() => { rateOrder(order.id, stars, review); setSheet('') }}>Kirim ulasan</Button>}>
         <div className="flex justify-center gap-1 py-6">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => setStars(n)} aria-label={`${n} bintang`} aria-pressed={stars >= n} className="p-1.5"><Star size={36} className={stars >= n ? 'fill-[#E8B15A] text-[#E8B15A]' : 'text-mauve-soft'} /></button>)}</div>
+        <textarea value={review} maxLength={300} onChange={(e) => setReview(e.target.value)} aria-label="Komentar" placeholder="Ceritakan bunga, rangkaian, atau pengirimannya" className={`${inputCls} min-h-28 resize-none`} />
+        <p className="mt-1 text-xs text-mauve-soft">{review.length}/300. Nama depanmu tampil di ulasan.</p>
       </BottomSheet>
       <Modal open={sheet === 'receive'} title="Pesanan sudah diterima?" onClose={() => setSheet('')}
         actions={<><Button variant="secondary" className="flex-1" onClick={() => setSheet('')}>Belum</Button><Button variant="dark" className="flex-1" onClick={() => { receiveOrder(order.id); setSheet(''); open('done') }}>Sudah</Button></>}>
         Setelah dikonfirmasi, pesanan pindah ke Selesai.
       </Modal>
     </>
+  )
+}
+
+// Foto buket dari florist, menunggu jawaban pelanggan.
+function ProofCard({ order, now }) {
+  const { answerProof } = useStore.getState()
+  const [ask, setAsk] = useState(false)
+  const [note, setNote] = useState('')
+  const st = proofState(order, now)
+  if (!order.proof) return null
+  const title = { wait: 'Buketmu sudah jadi!', revise: 'Florist sedang merevisi', ok: 'Foto buket asli' }[st]
+  return (
+    <section className="overflow-hidden rounded-3xl bg-white">
+      <img src={order.proof.photo} alt="Foto buket asli dari florist" className="max-h-96 w-full object-cover" />
+      <div className="p-4">
+        <h2 className="font-display text-2xl">{title}</h2>
+        {st === 'wait' && <p className="mt-1">Cek hasilnya dulu. Tanpa jawaban dalam <b className="tabular-nums">{clock(proofLeft(order, now))}</b>, buket dianggap disetujui.</p>}
+        {st === 'revise' && <p className="mt-1">Catatanmu: {order.proof.note}</p>}
+        {st === 'wait' && !order.cancelRequest && order.stage === 1 && (
+          <div className="mt-4 flex gap-2">
+            {!order.proof.revised && <Button variant="secondary" className="flex-1" onClick={() => setAsk(true)}>Minta revisi</Button>}
+            <Button className="flex-1" onClick={() => answerProof(order.id, true)}>Setujui</Button>
+          </div>
+        )}
+        {st === 'wait' && order.proof.revised && <p className="mt-2 text-mauve-soft">Revisi sudah dipakai (maksimal 1 kali).</p>}
+      </div>
+      <BottomSheet open={ask} title="Apa yang perlu diubah?" onClose={() => setAsk(false)} footer={<Button full disabled={note.trim().length < 5} onClick={() => { answerProof(order.id, false, note.trim()); setAsk(false) }}>Kirim permintaan</Button>}>
+        <textarea value={note} maxLength={150} onChange={(e) => setNote(e.target.value)} aria-label="Catatan revisi" placeholder="Mis. mawar di kiri digeser ke tengah" className={`${inputCls} min-h-28 resize-none`} />
+        <p className="mt-2 text-sm text-mauve-soft">Revisi hanya bisa diminta satu kali.</p>
+      </BottomSheet>
+    </section>
   )
 }
 
@@ -152,13 +190,14 @@ export function OrderTracking() {
   if (!order) return <NotFound />
   const st = orderStatus(order, now)
   const line = {
-    unpaid: `Bayar dalam ${clock(payLeft(order, now))}`, packed: ORDER_STAGES[order.stage].desc,
+    unpaid: `Bayar dalam ${clock(payLeft(order, now))}`, packed: order.stage === 1 && needsProof(order) ? { none: 'Florist merangkai, foto hasil akan dikirim', wait: 'Cek foto buketmu di bawah', revise: 'Florist sedang merevisi buketmu', ok: 'Buket disetujui, menunggu dikirim' }[proofState(order, now)] : ORDER_STAGES[order.stage].desc,
     shipped: 'Pesanan dalam perjalanan ke penerima', done: 'Terima kasih sudah berbelanja', cancelled: cancelReason(order),
   }[st]
   return (
-    <Screen header={<Header title="Rincian Pesanan" backTo={`/orders?tab=${st}`} right={<SimBadge />} />} footer={<Actions order={order} status={st} detail />}>
+    <Screen header={<Header title="Rincian Pesanan" subtitle="Simulasi" backTo={`/orders?tab=${st}`} right={<ChatButton to={`/chat?order=${order.id}`} label="Tanya soal pesanan ini" />} />} footer={<Actions order={order} status={st} detail />}>
       <div className="bg-mauve px-6 py-5 text-white"><p className="font-display text-2xl">{TAB_LABEL[st]}</p><p className="mt-1 text-sm text-white/85">{line}</p></div>
       <div className="space-y-3 px-5 py-4 text-sm">
+        {st !== 'cancelled' && <ProofCard order={order} now={now} />}
         {['packed', 'shipped', 'done'].includes(st) && (
           <ol className="rounded-3xl bg-white p-5" aria-label="Status pengiriman">
             {ORDER_STAGES.map((s, i) => (
@@ -173,10 +212,12 @@ export function OrderTracking() {
         <section className="space-y-3 rounded-3xl bg-white p-4">{order.items.map((i) => (i.view.link ? <Link key={i.key} to={i.view.link} className="block"><Item i={i} /></Link> : <Item key={i.key} i={i} />))}</section>
         {order.items.filter((i) => i.custom).map((i) => <div key={i.key} className="h-72"><ItemArt item={i.view} className="h-full w-full" /></div>)}
         {order.card && <GreetingCard card={order.card} />}
+        {st !== 'cancelled' && st !== 'unpaid' && giftsOf(order).map((g) => <GiftQR key={g.key} gift={g} />)}
         <dl className="space-y-2 rounded-3xl bg-white p-4">
           {[['Subtotal', rupiah(order.subtotal)], order.cardFee > 0 && ['Kartu ucapan', rupiah(order.cardFee)], ['Ongkos kirim', rupiah(order.shipping)], order.discount > 0 && [`Voucher ${order.voucher}`, `−${rupiah(order.discount)}`]].filter(Boolean).map(([k, v]) => <div key={k} className="flex justify-between"><dt>{k}</dt><dd>{v}</dd></div>)}
           <div className="flex justify-between border-t border-line pt-2 font-bold"><dt>Total</dt><dd>{rupiah(order.total)}</dd></div>
         </dl>
+        {order.rating && <section className="rounded-3xl bg-white p-4"><b>Ulasanmu</b><br /><Stars n={order.rating} />{order.review && <p className="break-words">{order.review}</p>}{order.reviewReply && <p className="mt-2 break-words rounded-2xl bg-blush p-3"><b>Balasan toko:</b> {order.reviewReply}</p>}</section>}
         <dl className="space-y-2 rounded-3xl bg-white p-4 text-mauve-soft">
           {[['No. pesanan', order.id], ['Metode', payName(order)], ['Dibuat', formatDateTime(order.createdAt)], order.paidAt && ['Dibayar', formatDateTime(order.paidAt)], order.courier && ['Kurir', [order.courier, order.resi].filter(Boolean).join(' · ')], order.message && ['Pesan', order.message]].filter(Boolean).map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt>{k}</dt><dd className="text-right text-mauve">{v}</dd></div>)}
         </dl>

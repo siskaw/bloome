@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { applyShop, DEFAULT_VOUCHERS, ORDER_STAGES, PRODUCT_BY_ID, stockOf } from './data/catalog'
+import { applyShop, COLORS, DEFAULT_VOUCHERS, FLOWER_BY_ID, ORDER_STAGES, PRODUCT_BY_ID, stemsLeft, stockOf } from './data/catalog'
+import { proofState } from './lib/proof'
 import { PAY_LIMIT } from './lib/orders'
 import { flowersFrom, MAX_STEMS, reconcile, tidy } from './lib/arrange'
 import { DEMO, demoAccounts } from './lib/demo'
@@ -21,7 +22,7 @@ const blankData = () => ({
 })
 const pickData = (s) => Object.fromEntries(Object.keys(blankData()).map((k) => [k, s[k]]))
 
-const initialData = () => ({ onboarded: false, user: null, accounts: {}, guestData: null, shop: { catalog: {}, added: [], vouchers: DEFAULT_VOUCHERS }, ...blankData() })
+const initialData = () => ({ onboarded: false, user: null, accounts: {}, guestData: null, shop: { catalog: {}, added: [], stems: {}, vouchers: DEFAULT_VOUCHERS }, ...blankData() })
 
 export const useStore = create(
   persist(
@@ -119,12 +120,18 @@ export const useStore = create(
       },
       moveStock: (items, sign) => {
         const catalog = { ...get().shop.catalog }
+        const stems = { ...get().shop.stems }
         for (const i of items) {
+          for (const f of i.custom?.flowers || []) {
+            const k = `${f.typeId}-${f.colorId}`
+            stems[k] = Math.max(0, (stems[k] ?? stemsLeft(f.typeId, f.colorId)) + sign * f.qty * i.qty)
+          }
           const p = PRODUCT_BY_ID[i.productId]
           if (p) catalog[p.id] = { ...catalog[p.id], stock: Math.max(0, (catalog[p.id]?.stock ?? stockOf(p)) + sign * i.qty) }
         }
-        get().saveShop({ catalog })
+        get().saveShop({ catalog, stems })
       },
+      setStems: (key, n) => get().saveShop({ stems: { ...get().shop.stems, [key]: Math.min(999, Math.max(0, n)) } }),
       saveProduct: (id, { photo, dept, sub, ...edit }) => {
         const { catalog, added } = get().shop
         if (id) {
@@ -152,15 +159,23 @@ export const useStore = create(
         const a = accounts[email]
         const o = a.data.orders.find((x) => x.id === id)
         const stamp = (stage) => ({ stage, stageTimes: [...o.stageTimes, new Date().toISOString()] })
+        if (action === 'ship' && proofState(o) !== 'ok') return get().showToast('Foto buket belum disetujui pelanggan')
         const patch = {
           pack: () => stamp(1),
+          proof: () => ({ proof: { photo: value, at: new Date().toISOString(), status: 'wait', revised: !!o.proof } }),
           ship: () => ({ ...stamp(2), courier: o.courier || value, resi: `BLM${Math.floor(1e8 + Math.random() * 9e8)}` }),
           keep: () => ({ cancelRequest: null, cancelRejected: true }),
           cancel: () => ({ cancelled: value, cancelRequest: null }),
         }[action]()
-        set({ accounts: { ...accounts, [email]: { ...a, data: { ...a.data, orders: a.data.orders.map((x) => (x.id === id ? { ...x, ...patch } : x)) } } } })
+        const before = get().accounts
+        try {
+          set({ accounts: { ...accounts, [email]: { ...a, data: { ...a.data, orders: a.data.orders.map((x) => (x.id === id ? { ...x, ...patch } : x)) } } } })
+        } catch {
+          set({ accounts: before })
+          return get().showToast('Penyimpanan penuh. Coba foto lebih kecil.')
+        }
         if (action === 'cancel') get().moveStock(o.items, 1)
-        get().showToast({ pack: 'Pesanan dikemas', ship: 'Pesanan dikirim', keep: 'Pembatalan ditolak', cancel: 'Pesanan dibatalkan' }[action])
+        get().showToast({ pack: 'Pesanan dikemas', ship: 'Pesanan dikirim', proof: 'Foto dikirim ke pelanggan', keep: 'Pembatalan ditolak', cancel: 'Pesanan dibatalkan' }[action])
       },
       // Tagihan kedaluwarsa: batalkan permanen dan kembalikan stok.
       sweepExpired: () => {
@@ -183,6 +198,7 @@ export const useStore = create(
         const flowers = get().draft.flowers
         const i = flowers.findIndex((f) => f.typeId === sel.typeId && f.colorId === sel.colorId)
         const next = i >= 0 ? flowers.map((f, j) => (j === i ? sel : f)) : [...flowers, sel]
+        if (sel.qty > stemsLeft(sel.typeId, sel.colorId)) return get().showToast(`Stok ${FLOWER_BY_ID[sel.typeId].name.toLowerCase()} ${COLORS[sel.colorId].name.toLowerCase()} tinggal ${stemsLeft(sel.typeId, sel.colorId)}`)
         if (next.reduce((n, f) => n + f.qty, 0) > MAX_STEMS) return get().showToast(`Maksimal ${MAX_STEMS} tangkai`)
         set({ draft: { ...get().draft, flowers: next, layout: get().arrangeFlowers(next) } })
       },
@@ -234,10 +250,46 @@ export const useStore = create(
         if (!ask) get().moveStock(o.items, 1)
         get().showToast(ask ? 'Permintaan batal dikirim ke toko' : 'Pesanan dibatalkan')
       },
+      // Jawaban pelanggan atas foto buket. Revisi hanya satu kali.
+      answerProof: (id, ok, note = '') => {
+        const o = get().orders.find((x) => x.id === id)
+        if (!o?.proof || proofState(o) !== 'wait' || (!ok && o.proof.revised)) return
+        set({ orders: get().orders.map((x) => (x.id === id ? { ...x, proof: { ...o.proof, status: ok ? 'ok' : 'revise', note } } : x)) })
+        get().showToast(ok ? 'Buket disetujui' : 'Permintaan revisi terkirim')
+      },
       receiveOrder: (id) => { if (get().orders.find((o) => o.id === id)?.stage === 2) get().advanceOrder(id) },
-      rateOrder: (id, rating) => {
-        set({ orders: get().orders.map((o) => (o.id === id ? { ...o, rating } : o)) })
-        get().showToast('Terima kasih atas penilaianmu')
+      rateOrder: (id, rating, review = '') => {
+        set({ orders: get().orders.map((o) => (o.id === id ? { ...o, rating, review: review.trim().slice(0, 300), reviewAt: new Date().toISOString() } : o)) })
+        get().showToast('Terima kasih atas ulasanmu')
+      },
+      patchAccount: (email, p) => set({ accounts: { ...get().accounts, [email]: { ...get().accounts[email], ...p } } }),
+      // Chat disimpan per pelanggan; toko cuma satu.
+      sendChat: (text, ref) => {
+        const { user, accounts } = get()
+        const a = accounts[user?.email]
+        if (!a || a.role === 'owner') return
+        const at = new Date().toISOString()
+        const chat = [...(a.chat || []), { from: 'c', text, at, ...(ref && { ref }) }]
+        if (!a.chat?.length) chat.push({ from: 's', auto: true, at, text: 'Halo! Pesanmu sudah masuk. Toko akan membalas secepatnya.' })
+        get().patchAccount(user.email, { chat: chat.slice(-200), readC: at })
+      },
+      replyChat: (email, text) => {
+        const { user, accounts } = get()
+        if (accounts[user?.email]?.role !== 'owner' || !accounts[email]) return
+        const at = new Date().toISOString()
+        get().patchAccount(email, { chat: [...(accounts[email].chat || []), { from: 's', text, at }].slice(-200), readS: at })
+      },
+      readChat: (email) => {
+        const { user, accounts } = get()
+        const key = email || user?.email
+        if (accounts[key]?.chat?.length) get().patchAccount(key, { [email ? 'readS' : 'readC']: new Date().toISOString() })
+      },
+      replyReview: (email, id, text) => {
+        const { user, accounts } = get()
+        const a = accounts[email]
+        if (accounts[user?.email]?.role !== 'owner' || !a?.data) return
+        get().patchAccount(email, { data: { ...a.data, orders: a.data.orders.map((o) => (o.id === id ? { ...o, reviewReply: text } : o)) } })
+        get().showToast('Balasan tersimpan')
       },
       // Masukkan lagi ke keranjang; hanya item ini yang tercentang.
       buyAgain: (id) => {

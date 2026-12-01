@@ -217,7 +217,21 @@ export const stockOf = (p) => p.stock ?? DEFAULT_STOCK
 export const onSale = () => PRODUCTS.filter((p) => !p.hidden)
 
 // Terapkan harga, stok, produk baru, dan voucher ke katalog yang dibaca semua layar.
-export function applyShop({ catalog, added, vouchers }) {
+const STEMS = {}
+export const DEFAULT_STEMS = 60
+export const stemsLeft = (type, color) => STEMS[`${type}-${color}`] ?? DEFAULT_STEMS
+export const STEM_LIST = FLOWER_TYPES.flatMap((t) => t.colors.map((c) => ({ key: `${t.id}-${c}`, type: t.id, color: c, name: `${t.name} ${COLORS[c].name.toLowerCase()}` })))
+
+// Custom bouquet memakai stok tangkai; kembalikan yang kurang, kalau ada.
+export function stemShortage(items) {
+  const need = {}
+  for (const i of items) for (const f of i.custom?.flowers || []) need[`${f.typeId}-${f.colorId}`] = (need[`${f.typeId}-${f.colorId}`] || 0) + f.qty * i.qty
+  return STEM_LIST.find((s) => need[s.key] > stemsLeft(s.type, s.color))
+}
+
+export function applyShop({ catalog, added, vouchers, stems = {} }) {
+  for (const k of Object.keys(STEMS)) delete STEMS[k]
+  Object.assign(STEMS, stems)
   PRODUCTS.length = 0
   for (const k of Object.keys(PRODUCT_BY_ID)) delete PRODUCT_BY_ID[k]
   for (const p of [...added, ...BASE]) {

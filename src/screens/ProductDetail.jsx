@@ -5,6 +5,7 @@ import { Header, Screen, CartButton } from '../components/layout'
 import { BottomSheet, Button, EmptyState, QuantitySelector } from '../components/ui'
 import ProductCard, { Arch } from '../components/ProductCard'
 import { flyToCart } from '../lib/motion'
+import { ChatButton, ReviewList } from './Talk'
 import { useStore } from '../store'
 import { COLORS, FILLER_BY_ID, FLOWER_BY_ID, PRODUCTS, onSale, PRODUCT_BY_ID, stockOf, WRAP_BY_ID } from '../data/catalog'
 import { DEPT_BY_ID } from '../data/shop'
@@ -57,7 +58,7 @@ function Detail({ p }) {
 
   return (
     <Screen header={<Header title={d.title} right={<CartButton />} />}
-      footer={!stockOf(p) ? <Button full disabled>Stok habis</Button> : <div className="flex gap-3"><Button variant="secondary" className="flex-1 !px-2" onClick={() => setSheet('cart')}>+ Keranjang</Button><Button className="flex-1 !px-2" onClick={() => setSheet('buy')}>Beli Sekarang</Button></div>}>
+      footer={!stockOf(p) ? <Button full disabled>Stok habis</Button> : <div className="flex gap-2"><ChatButton to={`/chat?product=${p.id}`} label="Tanya soal produk ini" /><Button variant="secondary" className="flex-1 !px-2" onClick={() => setSheet('cart')}>+ Keranjang</Button><Button className="flex-1 !px-2" onClick={() => setSheet('buy')}>Beli Sekarang</Button></div>}>
       <div className="relative mx-5">
         <Arch item={p} className="h-[380px] rounded-b-[36px] rounded-t-[180px]" width={800} />
         <button onClick={() => toggle(p.id)} aria-pressed={liked} aria-label={liked ? 'Hapus dari wishlist' : 'Simpan ke wishlist'} className="absolute bottom-4 right-4 grid h-12 w-12 place-items-center rounded-full bg-white"><Heart size={20} className={liked ? 'fill-dusty-dark text-dusty-dark' : ''} /></button>
@@ -77,6 +78,7 @@ function Detail({ p }) {
         <h2 className="mt-6 font-bold">{p.blooms ? 'Komposisi' : 'Yang kamu dapat'}</h2>
         <ul className="mt-2 space-y-2 text-sm">{contents.map((c) => <li key={c} className="flex items-center gap-2.5"><Check size={16} className="text-sage-dark" />{c}</li>)}</ul>
         {p.blooms && <button onClick={() => navigate('/byo')} className="mt-6 w-full rounded-3xl bg-blush p-4 text-left text-sm"><b>Ingin versi sendiri?</b> Rangkai di Bloom Your Own →</button>}
+        <ReviewList productId={p.id} />
         {row('Cocok dipadukan', pair)}
         {row(`Lainnya di ${d.title}`, same)}
       </div>

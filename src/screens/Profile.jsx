@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarHeart, ChevronRight, Heart, Info, LogOut, MapPin, RotateCcw } from 'lucide-react'
+import { MessageCircle, CalendarHeart, ChevronRight, Heart, Info, LogOut, MapPin, RotateCcw } from 'lucide-react'
 import { Screen } from '../components/layout'
 import { BottomSheet, Button, Modal } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
+import { unread } from '../lib/reviews'
 import { OrderShortcuts } from './Orders'
 import { useAccount, useStore } from '../store'
 
@@ -16,6 +17,7 @@ export default function Profile() {
   const [confirmReset, setConfirmReset] = useState(false)
 
   const menu = [
+    { icon: MessageCircle, label: 'Chat toko', meta: unread(account, 'c') || undefined, onClick: () => navigate('/chat') },
     { icon: CalendarHeart, label: 'Bloom Moments', meta: moments.length, onClick: () => navigate('/moments') },
     { icon: Heart, label: 'Wishlist', meta: wishlist.length, onClick: () => navigate('/wishlist') },
     { icon: MapPin, label: 'Alamat tersimpan', meta: addresses.length, onClick: () => navigate('/checkout/address?mode=manage') },

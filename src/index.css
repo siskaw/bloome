@@ -68,6 +68,9 @@ body {
 @keyframes butterfly { 0%, 100% { transform: translate(16px, 40px) rotate(14deg); } 25% { transform: translate(70px, 12px) rotate(60deg); } 50% { transform: translate(180px, 34px) rotate(20deg); } 75% { transform: translate(120px, 8px) rotate(-50deg); } }
 @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.35); } }
 @media (prefers-reduced-motion: reduce) { .bloom-sway, .spin, .spark, .butterfly, .flap { animation: none; } .spark, .butterfly { display: none; } }
+.envelope { animation: envelope 2.2s ease-in-out infinite alternate; }
+@keyframes envelope { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-12px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .envelope { animation: none; } }
 .hero-zoom { animation: hero-zoom 6s ease-out both; }
 .wiggle { animation: wiggle 3s ease-in-out infinite; }
 .drive { animation: drive 1.6s ease-in-out infinite alternate; }

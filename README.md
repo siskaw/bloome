@@ -105,6 +105,16 @@ src/
 
 Daftar, masuk, lupa password (kode simulasi), dan keluar. Akun disimpan di browser dengan hash PBKDF2, dan data belanja terpisah per akun. Tamu bebas melihat katalog dan mengisi keranjang; checkout, pesanan, wishlist, dan momen perlu masuk. Ini bukan pengganti autentikasi server.
 
+## Pembeda utama
+
+- **Perjalanan buket:** untuk custom bouquet, pemilik mengunggah foto hasil. Pelanggan menyetujui atau minta revisi (1 kali); tanpa jawaban 30 menit dianggap setuju. Pesanan tidak bisa dikirim sebelum itu.
+- **Kartu hidup:** surat dan susunan buket dititipkan di link/QR tanpa server. Penerima membuka amplop, buketnya mekar, dan bisa membaca makna bunga. Siapa pun yang punya link bisa membacanya.
+- **Makna bunga:** tampil saat menyusun, di ringkasan, dan bisa jadi isi surat.
+- **Stok tangkai:** tiap jenis dan warna punya stok yang berkurang saat dipesan dan kembali saat batal.
+- **Chat dan ulasan:** pelanggan bertanya soal produk atau pesanan; ulasan hanya dari pesanan selesai dan bisa dibalas pemilik.
+
+Pustaka QR: qrcode-generator (MIT).
+
 ## Coba tanpa daftar
 
 Tombol **Coba sebagai Pelanggan** dan **Coba sebagai Pemilik toko** membuka akun contoh berisi pesanan fiktif di semua status. Datanya terpisah dari akun yang didaftarkan sendiri; stok dan produk tetap satu toko.

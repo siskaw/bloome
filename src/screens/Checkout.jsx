@@ -6,7 +6,7 @@ import { Button, Chip, Field, SimBadge, inputCls } from '../components/ui'
 import ItemArt from '../components/ItemArt'
 import { itemView } from './Cart'
 import { isSelected, useStore } from '../store'
-import { COURIER_BY_ID, COURIERS, PAYMENT_METHODS, PRODUCT_BY_ID, PROVIDERS, stockOf, TIME_SLOTS, VOUCHERS } from '../data/catalog'
+import { COURIER_BY_ID, COURIERS, PAYMENT_METHODS, PRODUCT_BY_ID, PROVIDERS, stemShortage, stemsLeft, stockOf, TIME_SLOTS, VOUCHERS } from '../data/catalog'
 import { cartItemPrice, checkoutTotals } from '../lib/pricing'
 import { addDays, formatDate, rupiah, toISODate, todayISO } from '../lib/format'
 
@@ -50,6 +50,8 @@ export default function Checkout() {
       return navigate('/checkout/address')
     }
     const short = items.map((i) => ({ i, p: PRODUCT_BY_ID[i.productId] })).find(({ i, p }) => p && (p.hidden || stockOf(p) < i.qty))
+    const stem = stemShortage(items)
+    if (stem) return showToast(`Stok ${stem.name} tinggal ${stemsLeft(stem.type, stem.color)} tangkai`)
     if (short) return showToast(`${short.p.name}: ${short.p.hidden || !stockOf(short.p) ? 'sudah habis' : `stok tinggal ${stockOf(short.p)}`}`)
     placed.current = true
     const id = placeOrder({

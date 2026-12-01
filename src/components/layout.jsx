@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { ChevronLeft, ClipboardList, Compass, Heart, Home, ShoppingBag, User } from 'lucide-react'
-import { useCartCount, useStore } from '../store'
+import { unread } from '../lib/reviews'
+import { useAccount, useCartCount, useStore } from '../store'
 import { isActive as orderActive } from '../lib/orders'
 
 export function Screen({ header, footer, children, nav, className = '' }) {
@@ -64,6 +65,7 @@ const tabs = [
 
 export function BottomNav() {
   const active = useStore((s) => s.orders.filter(orderActive).length)
+  const chats = unread(useAccount(), 'c')
   return (
     <nav className="grid shrink-0 grid-cols-5 rounded-t-[28px] bg-white pb-[max(env(safe-area-inset-bottom),6px)] pt-2 shadow-[0_-6px_24px_rgba(91,69,75,0.08)]">
       {tabs.map(({ to, label, icon: Icon }) => (
@@ -78,6 +80,7 @@ export function BottomNav() {
             <>
               <span className={`relative grid h-8 w-14 place-items-center rounded-full transition ${isActive ? 'bump bg-berry text-white' : ''}`}>
                 <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
+                {to === '/profile' && chats > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-[10px] font-bold text-mauve-ink">{chats}</span>}
                 {to === '/orders' && active > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-[10px] font-bold text-mauve-ink">{active}</span>}
               </span>
               {label}

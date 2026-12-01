@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Boxes, ClipboardList, LayoutDashboard, LogOut, Pencil, Plus, Search, TicketPercent } from 'lucide-react'
+import { Boxes, ClipboardList, LayoutDashboard, LogOut, MessageCircle, Pencil, Plus, Search, TicketPercent } from 'lucide-react'
 import { Header, Screen } from '../components/layout'
 import { BottomSheet, Button, Chip, EmptyState, Field, Modal, QuantitySelector, SimBadge, inputCls } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
-import ItemArt from '../components/ItemArt'
+import ItemArt, { FlowerPhoto } from '../components/ItemArt'
 import GreetingCard from '../components/GreetingCard'
 import { useStore } from '../store'
-import { COURIERS, PAYMENT_METHODS, PRODUCTS, PRODUCT_BY_ID, WRAP_BY_ID, FILLER_BY_ID, originalPhoto, stockOf } from '../data/catalog'
+import { COURIERS, PAYMENT_METHODS, PRODUCTS, PRODUCT_BY_ID, WRAP_BY_ID, FILLER_BY_ID, originalPhoto, STEM_LIST, stemsLeft, stockOf } from '../data/catalog'
 import { unsplash } from '../data/photos'
 import { DEPTS, DEPT_BY_ID } from '../data/shop'
+import { GiftQR } from './Gift'
+import { unread } from '../lib/reviews'
+import { giftsOf } from '../lib/gift'
+import { proofState, shrink } from '../lib/proof'
 import { cancelReason, orderStatus } from '../lib/orders'
 import { formatDate, formatDateTime, rupiah, toISODate, todayISO } from '../lib/format'
 
@@ -27,25 +31,27 @@ function useOrders() {
 const ownerStatus = (o) => {
   const s = orderStatus(o)
   if (s !== 'packed') return s
-  return o.cancelRequest ? 'request' : o.stage === 0 ? 'new' : 'pack'
+  return o.cancelRequest ? 'request' : o.stage === 0 ? 'new' : proofState(o) === 'ok' ? 'pack' : proofState(o) === 'wait' ? 'proof' : 'photo'
 }
-const TABS = [['new', 'Perlu dikemas'], ['pack', 'Perlu dikirim'], ['request', 'Minta batal'], ['unpaid', 'Belum bayar'], ['shipped', 'Dikirim'], ['done', 'Selesai'], ['cancelled', 'Batal']]
+const TABS = [['new', 'Perlu dikemas'], ['photo', 'Perlu foto'], ['proof', 'Menunggu setuju'], ['pack', 'Perlu dikirim'], ['request', 'Minta batal'], ['unpaid', 'Belum bayar'], ['shipped', 'Dikirim'], ['done', 'Selesai'], ['cancelled', 'Batal']]
 const LABEL = Object.fromEntries(TABS)
 const isSale = (o) => !o.cancelled && (o.payment === 'cod' ? o.stage === 3 : o.paid !== false)
 
 function OwnerNav() {
-  const todo = useOrders().filter((o) => ['new', 'pack', 'request'].includes(ownerStatus(o))).length
+  const { accounts, user } = useStore()
+  const chats = Object.values(accounts).filter((a) => a.role !== 'owner' && !!a.demo === !!accounts[user?.email]?.demo).reduce((n, a) => n + unread(a, 's'), 0)
+  const todo = useOrders().filter((o) => ['new', 'photo', 'pack', 'request'].includes(ownerStatus(o))).length
   return (
-    <nav aria-label="Menu pemilik" className="grid shrink-0 grid-cols-4 bg-mauve pb-[max(env(safe-area-inset-bottom),6px)] pt-2 text-white">
-      {[['/owner', 'Ringkasan', LayoutDashboard], ['/owner/orders', 'Pesanan', ClipboardList], ['/owner/products', 'Produk', Boxes], ['/owner/vouchers', 'Voucher', TicketPercent]].map(([to, l, I]) => (
+    <nav aria-label="Menu pemilik" className="grid shrink-0 grid-cols-5 bg-mauve pb-[max(env(safe-area-inset-bottom),6px)] pt-2 text-white">
+      {[['/owner', 'Ringkasan', LayoutDashboard], ['/owner/orders', 'Pesanan', ClipboardList], ['/owner/products', 'Produk', Boxes], ['/owner/talk', 'Chat', MessageCircle], ['/owner/vouchers', 'Voucher', TicketPercent]].map(([to, l, I]) => (
         <NavLink key={to} to={to} end={to === '/owner'} className={({ isActive }) => `flex flex-col items-center gap-1 py-1.5 text-xs ${isActive ? 'font-bold' : 'text-white/75'}`}>
-          <span className="relative"><I size={21} />{to === '/owner/orders' && todo > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-dusty px-1 text-[10px] font-bold text-mauve-ink">{todo}</span>}</span>{l}
+          <span className="relative"><I size={21} />{to === '/owner/talk' && chats > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-[10px] font-bold text-mauve-ink">{chats}</span>}{to === '/owner/orders' && todo > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-dusty px-1 text-[10px] font-bold text-mauve-ink">{todo}</span>}</span>{l}
         </NavLink>
       ))}
     </nav>
   )
 }
-const Page = ({ children, ...p }) => <div className="flex h-full flex-col"><div className="min-h-0 flex-1"><Screen {...p}>{children}</Screen></div><OwnerNav /></div>
+export const Page = ({ children, ...p }) => <div className="flex h-full flex-col"><div className="min-h-0 flex-1"><Screen {...p}>{children}</Screen></div><OwnerNav /></div>
 
 export function OwnerHome() {
   const navigate = useNavigate()
@@ -58,6 +64,7 @@ export function OwnerHome() {
   const sold = {}
   sales.forEach((o) => o.items.forEach((i) => { sold[i.view.name] = (sold[i.view.name] || 0) + i.qty }))
   const top = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5)
+  const lowStems = STEM_LIST.filter((s) => stemsLeft(s.type, s.color) <= 10)
   const low = PRODUCTS.filter((p) => !p.hidden && stockOf(p) <= LOW)
   // Tunggu penjaga rute selesai, baru ke beranda pelanggan.
   const leave = () => { logout(); setTimeout(() => navigate('/home', { replace: true })) }
@@ -70,10 +77,11 @@ export function OwnerHome() {
       </div>
       <div className="space-y-6 px-5 py-6">
         <section><h2 className="font-display text-xl">Yang perlu dikerjakan</h2>
-          <div className="mt-3 grid grid-cols-2 gap-3">{TABS.slice(0, 4).map(([t, l]) => <Link key={t} to={`/owner/orders?tab=${t}`} className="rounded-3xl bg-white p-4"><b className="block font-display text-3xl">{count(t)}</b><span className="text-sm">{l}</span></Link>)}</div>
+          <div className="mt-3 grid grid-cols-2 gap-3">{TABS.filter(([t]) => ['new', 'photo', 'pack', 'request', 'proof', 'unpaid'].includes(t)).map(([t, l]) => <Link key={t} to={`/owner/orders?tab=${t}`} className="rounded-3xl bg-white p-4"><b className="block font-display text-3xl">{count(t)}</b><span className="text-sm">{l}</span></Link>)}</div>
         </section>
         <section><h2 className="font-display text-xl">Stok menipis</h2>
-          {low.length ? <ul className="mt-2 divide-y divide-line">{low.slice(0, 6).map((p) => <li key={p.id}><Link to={`/owner/products?edit=${p.id}`} className="flex min-h-12 items-center justify-between text-sm"><span>{p.name}</span><b>{stockOf(p) ? `${stockOf(p)} tersisa` : 'Habis'}</b></Link></li>)}</ul> : <p className="mt-1 text-sm text-mauve-soft">Semua stok aman.</p>}
+          {lowStems.length > 0 && <Link to="/owner/products?view=stems" className="mt-2 flex min-h-12 items-center justify-between rounded-2xl bg-marigold px-4 text-sm"><span>Tangkai: {lowStems.map((s) => s.name).slice(0, 3).join(', ')}</span><b>{lowStems.length} menipis</b></Link>}
+          {low.length ? <ul className="mt-2 divide-y divide-line">{low.slice(0, 6).map((p) => <li key={p.id}><Link to={`/owner/products?edit=${p.id}`} className="flex min-h-12 items-center justify-between text-sm"><span>{p.name}</span><b>{stockOf(p) ? `${stockOf(p)} tersisa` : 'Habis'}</b></Link></li>)}</ul> : !lowStems.length && <p className="mt-1 text-sm text-mauve-soft">Semua stok aman.</p>}
         </section>
         <section><h2 className="font-display text-xl">Paling laku</h2>
           {top.length ? <ol className="mt-2 divide-y divide-line text-sm">{top.map(([n, q]) => <li key={n} className="flex min-h-11 items-center justify-between"><span>{n}</span><b>{q} terjual</b></li>)}</ol> : <p className="mt-1 text-sm text-mauve-soft">Belum ada penjualan.</p>}
@@ -91,12 +99,21 @@ function OwnerActions({ o }) {
   const courier = o.courier || COURIERS[0].name // pesanan lama belum punya pilihan kurir
   const [reason, setReason] = useState('Stok habis')
   const st = ownerStatus(o)
+  const { showToast } = useStore.getState()
+  const upload = async (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    try { ownerUpdate(o.email, o.id, 'proof', await shrink(file)) } catch { showToast('Foto tidak bisa dibaca. Pakai JPG atau PNG.') }
+  }
   const main = (l, f) => <Button size="sm" variant="dark" className="!h-11" onClick={f}>{l}</Button>
   const alt = (l, f) => <Button size="sm" variant="secondary" className="!h-11" onClick={f}>{l}</Button>
   return (
     <>
       <div className="flex flex-wrap justify-end gap-2">
         {st === 'new' && <>{alt('Tolak', () => setSheet('reject'))}{main('Kemas pesanan', () => ownerUpdate(o.email, o.id, 'pack'))}</>}
+        {st === 'photo' && <label className="grid h-11 cursor-pointer place-items-center rounded-full bg-berry px-4 text-sm font-bold text-white focus-within:outline-2 focus-within:outline-mauve">{o.proof ? 'Unggah foto revisi' : 'Unggah foto buket'}<input type="file" accept="image/*" onChange={upload} className="sr-only" /></label>}
+        {st === 'proof' && <span className="text-sm text-mauve-soft">Menunggu persetujuan pelanggan</span>}
         {st === 'pack' && main('Kirim pesanan', () => setSheet('ship'))}
         {st === 'request' && <>{alt('Tolak pembatalan', () => ownerUpdate(o.email, o.id, 'keep'))}{main('Setujui', () => ownerUpdate(o.email, o.id, 'cancel', o.cancelRequest))}</>}
         {st === 'shipped' && <span className="text-sm text-mauve-soft">Menunggu pelanggan menerima</span>}
@@ -130,6 +147,7 @@ export function OwnerOrders() {
               <Link to={`/owner/order/${o.id}`} className="block">
                 <p className="flex justify-between gap-2"><b>{o.customer}</b><span className="text-mauve-soft">{o.id}</span></p>
                 <div className="my-3 flex gap-3"><div className="h-16 w-14 shrink-0"><ItemArt item={o.items[0].view} width={200} className="h-full w-full" /></div><div className="min-w-0"><p>{o.items.map((i) => `${i.view.name} x${i.qty}`).join(', ')}</p><p className="mt-1 text-mauve-soft">{o.courier || COURIERS[0].name}, {formatDate(o.deliveryDate, { day: 'numeric', month: 'short' })}, {o.slot}</p><b>{rupiah(o.total)}</b></div></div>
+                {tab === 'photo' && o.proof?.note && <p className="mb-3 rounded-2xl bg-blush p-3"><b>Minta revisi:</b> {o.proof.note}</p>}
                 {o.cancelRequest && tab === 'request' && <p className="mb-3">Alasan: {o.cancelRequest}</p>}
               </Link>
               <OwnerActions o={o} />
@@ -147,7 +165,7 @@ export function OwnerOrder() {
   if (!o) return <Page header={<Header title="Pesanan" backTo="/owner/orders" />}><EmptyState icon={ClipboardList} title="Pesanan tidak ditemukan" /></Page>
   const st = ownerStatus(o)
   return (
-    <Page header={<Header title={o.id} subtitle={LABEL[st]} backTo={`/owner/orders?tab=${st}`} />} footer={['new', 'pack', 'request', 'shipped'].includes(st) ? <OwnerActions o={o} /> : undefined}>
+    <Page header={<Header title={o.id} subtitle={LABEL[st]} backTo={`/owner/orders?tab=${st}`} />} footer={['new', 'photo', 'proof', 'pack', 'request', 'shipped'].includes(st) ? <OwnerActions o={o} /> : undefined}>
       <div className="space-y-3 px-5 pb-6 text-sm">
         <section className="rounded-3xl bg-white p-4"><b>{o.customer}</b><p className="text-mauve-soft">{o.email}</p><p className="mt-3">Kirim ke <b>{o.address?.recipient}</b> · {o.address?.phone}</p><p className="text-mauve-soft">{o.address?.address}</p>{o.address?.note && <p>Catatan: {o.address.note}</p>}<p className="mt-2">{formatDate(o.deliveryDate)}, {o.slot}</p>{o.courier && <p className="mt-2">Kurir pilihan pelanggan: <b>{o.courier}</b>{o.resi && ` · resi ${o.resi}`}</p>}</section>
         <section className="space-y-4 rounded-3xl bg-white p-4"><h2 className="font-bold">Yang disiapkan</h2>
@@ -155,25 +173,13 @@ export function OwnerOrder() {
           {o.items.filter((i) => i.custom).map((i) => <figure key={i.key}><div className="h-80 w-full"><ItemArt item={i.view} className="h-full w-full" /></div><figcaption className="mt-2 text-center"><b>Ikuti susunan pelanggan ini.</b> Kiri di gambar = kiri dari depan buket.</figcaption></figure>)}
           {o.message && <p>Pesan pelanggan: <b>{o.message}</b></p>}
         </section>
+        {o.proof && <section className="overflow-hidden rounded-3xl bg-white"><img src={o.proof.photo} alt="Foto buket yang dikirim ke pelanggan" className="max-h-80 w-full object-cover" /><p className="p-4"><b>{{ wait: 'Menunggu persetujuan', revise: 'Perlu direvisi', ok: 'Disetujui pelanggan' }[proofState(o)]}</b>{o.proof.note && proofState(o) === 'revise' && `: ${o.proof.note}`}</p></section>}
         {o.card && <GreetingCard card={o.card} />}{o.items.map((i) => i.custom?.card && <GreetingCard key={i.key} card={i.custom.card} />)}
+        {!o.cancelled && st !== 'unpaid' && giftsOf(o).map((g) => <GiftQR key={g.key} gift={g} owner />)}
         <dl className="space-y-2 rounded-3xl bg-white p-4">{[['Pembayaran', [PAYMENT_METHODS.find((m) => m.id === o.payment)?.name, o.provider].filter(Boolean).join(' · ')], ['Dibuat', formatDateTime(o.createdAt)], ['Total', rupiah(o.total)], st === 'cancelled' && ['Alasan batal', cancelReason(o)], o.rating && ['Penilaian', `${o.rating}/5`]].filter(Boolean).map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt>{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}</dl>
       </div>
     </Page>
   )
-}
-
-// Perkecil foto di browser supaya muat di penyimpanan lokal.
-async function shrink(file) {
-  const img = await createImageBitmap(file)
-  const c = document.createElement('canvas')
-  const k = Math.min(1, 520 / Math.max(img.width, img.height))
-  c.width = Math.round(img.width * k)
-  c.height = Math.round(img.height * k)
-  const g = c.getContext('2d')
-  g.fillStyle = '#fff'
-  g.fillRect(0, 0, c.width, c.height)
-  g.drawImage(img, 0, 0, c.width, c.height)
-  return c.toDataURL('image/jpeg', 0.75)
 }
 
 function ProductForm({ p, onClose }) {
@@ -224,21 +230,38 @@ function ProductForm({ p, onClose }) {
   )
 }
 
+function Stems() {
+  const { setStems } = useStore.getState()
+  return (
+    <div className="px-5 pb-6">
+      <p className="text-sm text-mauve-soft">Stok tangkai untuk Rangkai. Berkurang otomatis saat pesanan dibuat.</p>
+      <ul className="mt-2 divide-y divide-line">
+        {STEM_LIST.map((s) => {
+          const n = stemsLeft(s.type, s.color)
+          return <li key={s.key} className="flex items-center gap-3 py-2.5 text-sm"><FlowerPhoto typeId={s.type} colorId={s.color} className="h-12 w-12 shrink-0 rounded-xl" /><span className="flex-1"><b>{s.name}</b>{n === 0 ? <><br />Habis</> : n <= 10 && <><br />Menipis</>}</span><button onClick={() => setStems(s.key, n - 1)} disabled={!n} aria-label={`Kurangi ${s.name}`} className="grid h-11 w-9 place-items-center text-xl disabled:opacity-30">−</button><input value={n} inputMode="numeric" aria-label={`Stok ${s.name}`} onChange={(e) => setStems(s.key, Number(e.target.value.replace(/\D/g, '').slice(0, 3)))} className="h-11 w-14 rounded-xl border border-line bg-white text-center font-bold" /><button onClick={() => setStems(s.key, n + 1)} aria-label={`Tambah ${s.name}`} className="grid h-11 w-9 place-items-center text-xl">+</button></li>
+        })}
+      </ul>
+    </div>
+  )
+}
+
 export function OwnerProducts() {
   useStore((s) => s.shop)
   const [params, setParams] = useSearchParams()
   const [q, setQ] = useState('')
   const [dept, setDept] = useState('')
   const edit = params.get('edit')
+  const view = params.get('view') === 'stems' ? 'stems' : ''
   const list = PRODUCTS.filter((p) => (!dept || p.dept === dept) && p.name.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <Page header={<Header title="Produk" back={false} right={<Button size="sm" className="!h-11" onClick={() => setParams({ edit: 'new' })}><Plus size={17} /> Tambah</Button>} />}>
-      <div className="px-5 pb-6">
+      <div className="grid grid-cols-2 gap-2 px-5 pb-3">{[['', 'Produk'], ['stems', 'Bunga DIY']].map(([v, l]) => <Chip key={v} className="justify-center" active={view === v} onClick={() => setParams(v ? { view: v } : {}, { replace: true })}>{l}</Chip>)}</div>
+      {view === 'stems' ? <Stems /> : <div className="px-5 pb-6">
         <label className="flex h-12 items-center gap-3 rounded-full bg-white px-4"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari produk" aria-label="Cari produk" className="min-w-0 flex-1 bg-transparent focus:outline-none" /></label>
         <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5"><Chip active={!dept} onClick={() => setDept('')}>Semua</Chip>{DEPTS.map((d) => <Chip key={d.id} active={dept === d.id} onClick={() => setDept(d.id)}>{d.name}</Chip>)}</div>
         <p className="mt-3 text-sm text-mauve-soft">{list.length} produk</p>
         <ul className="divide-y divide-line">{list.map((p) => <li key={p.id}><button onClick={() => setParams({ edit: p.id })} className="flex w-full items-center gap-3 py-3 text-left text-sm"><ItemArt item={p} width={200} className="h-16 w-14 shrink-0" /><span className="min-w-0 flex-1"><b className="block truncate">{p.name}</b>{rupiah(p.price)}</span><span className="text-right">{p.hidden ? 'Disembunyikan' : stockOf(p) ? `Stok ${stockOf(p)}` : <b>Habis</b>}<b className="mt-1 flex items-center justify-end gap-1 text-berry"><Pencil size={14} /> Ubah</b></span></button></li>)}</ul>
-      </div>
+      </div>}
       {(edit === 'new' || PRODUCT_BY_ID[edit]) && <ProductForm key={edit} p={PRODUCT_BY_ID[edit]} onClose={() => setParams({}, { replace: true })} />}
     </Page>
   )
