@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Bell, ChevronRight, Pause, Play, Search, TicketPercent, Truck } from 'lucide-react'
+import { ArrowRight, Bell, ChevronRight, MessageCircle, Pause, Play, Search, TicketPercent, Truck } from 'lucide-react'
 import { Screen, CartButton } from '../components/layout'
 import { Button, SectionTitle } from '../components/ui'
 import { Photo } from '../components/ItemArt'
@@ -90,25 +90,25 @@ function MiniStudio() {
   )
 }
 
+// Semua kotak info di Home memakai ukuran yang sama: judul 15, keterangan 12, tinggi minimal 76.
+const BOX = 'flex min-h-[76px] w-full items-center gap-4 rounded-3xl px-5 py-4 text-left'
+const BoxText = ({ title, sub }) => <span className="min-w-0 flex-1"><span className="block truncate text-base font-medium leading-snug">{title}</span><span className="mt-0.5 block truncate text-xs opacity-85">{sub}</span></span>
+
+const shortLabel = (v) => (v.type === 'percent' ? `Diskon ${v.value}%, maks. Rp${Math.round(v.max / 1000)}rb` : v.label)
+
 function VoucherStrip() {
   const picked = useStore((s) => s.checkout.voucher)
   const { setCheckout, showToast } = useStore.getState()
-  const list = Object.values(VOUCHERS)
-  if (!list.length) return null
-  return (
-    <section className="mx-5 mt-4 divide-y divide-line rounded-3xl bg-white px-4" aria-label="Voucher">
-      {list.map((v) => {
-        const on = picked === v.code
-        return (
-          <div key={v.code} className="flex items-center gap-3 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blush text-berry"><TicketPercent size={18} /></span>
-            <p className="min-w-0 flex-1 text-sm font-medium leading-snug">{v.label}<span className="block text-xs font-normal text-mauve-soft">{v.code}</span></p>
-            <button onClick={() => { setCheckout({ voucher: on ? '' : v.code }); showToast(on ? 'Voucher dilepas' : 'Voucher dipakai saat checkout') }} aria-pressed={on} className={`relative h-8 shrink-0 rounded-full px-3.5 text-sm font-medium before:absolute before:-inset-1.5 ${on ? 'bg-sage-soft text-sage-dark' : 'bg-blush text-berry'}`}>{on ? 'Dipakai' : 'Pakai'}</button>
-          </div>
-        )
-      })}
-    </section>
-  )
+  return Object.values(VOUCHERS).map((v, i) => {
+    const on = picked === v.code
+    return (
+      <div key={v.code} className={`${BOX} text-white ${i % 2 ? 'bg-leaf' : 'bg-berry'}`}>
+        <TicketPercent size={24} className="shrink-0" />
+        <BoxText title={v.code} sub={shortLabel(v)} />
+        <button onClick={() => { setCheckout({ voucher: on ? '' : v.code }); showToast(on ? 'Voucher dilepas' : 'Voucher dipakai saat checkout') }} aria-pressed={on} className="relative h-9 shrink-0 rounded-full bg-white px-4 text-sm font-medium text-mauve-ink before:absolute before:-inset-1">{on ? 'Dipakai' : 'Pakai'}</button>
+      </div>
+    )
+  })
 }
 
 export default function Home() {
@@ -145,14 +145,12 @@ export default function Home() {
         {MENU.map(([id, to, label, bg]) => <Link key={id} to={to} className="group"><MenuIcon id={id} label={label} bg={bg} /></Link>)}
       </nav>
 
-      {(active || upcoming) && (
-        <section className="mx-5 mt-4 divide-y divide-line rounded-3xl bg-white px-4" aria-label="Untukmu">
-          {active && <Link to={`/order/${active.id}`} className="flex items-center gap-3 py-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sage-soft text-sage-dark"><Truck size={18} /></span><span className="flex-1 text-sm font-medium leading-snug">{TAB_LABEL[orderStatus(active)]}<span className="block text-xs font-normal text-mauve-soft">{active.id}</span></span><ChevronRight size={17} className="text-mauve-soft" /></Link>}
-          {upcoming && <Link to={`/explore?category=${OCCASIONS.find((o) => o.id === upcoming.occasion)?.category || ''}`} className="flex items-center gap-3 py-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#FFE8C2]"><Bell size={18} /></span><span className="min-w-0 flex-1 text-sm font-medium leading-snug"><span className="block truncate">{upcoming.title}</span><span className="block text-xs font-normal text-mauve-soft">{countdownLabel(upcoming.days)}, cari bunganya</span></span><ChevronRight size={17} className="text-mauve-soft" /></Link>}
-        </section>
-      )}
-
-      <VoucherStrip />
+      <div className="mt-5 grid gap-3 px-5">
+        <VoucherStrip />
+        {active && <Link to={`/order/${active.id}`} className={`${BOX} bg-mauve text-white`}><Truck size={24} className="shrink-0" /><BoxText title={TAB_LABEL[orderStatus(active)]} sub={active.id} /><ChevronRight size={20} className="shrink-0" /></Link>}
+        {upcoming && <Link to={`/explore?category=${OCCASIONS.find((o) => o.id === upcoming.occasion)?.category || ''}`} className={`${BOX} bg-[#FFE3B8]`}><Bell size={24} className="shrink-0" /><BoxText title={upcoming.title} sub={`${countdownLabel(upcoming.days)}, cari bunganya`} /><ChevronRight size={20} className="shrink-0" /></Link>}
+        <Link to="/chat" className={`${BOX} bg-mauve-ink text-white`}><MessageCircle size={24} className="shrink-0 text-marigold" /><BoxText title="Tanya toko" sub="Stok, susunan, atau pengiriman" /><ChevronRight size={20} className="shrink-0" /></Link>
+      </div>
 
       <section className="reveal mt-8">
         <div className="px-5"><SectionTitle title="Paling disayang" action="Lihat semua" onAction={() => navigate('/explore')} /></div>
