@@ -116,7 +116,7 @@ export function OwnerTalk() {
   const rooms = Object.entries(state.accounts).filter(([, a]) => a.role !== 'owner' && !!a.demo === demo && a.chat?.length).sort((x, y) => y[1].chat.at(-1).at.localeCompare(x[1].chat.at(-1).at))
   const reviews = allReviews(state)
   return (
-    <Page header={<Header title="Chat & ulasan" back={false} />}>
+    <Page header={<Header title="Chat & ulasan" backTo="/owner" />}>
       <div className="grid grid-cols-2 gap-2 px-5 pb-3">{[['chat', 'Chat'], ['reviews', `Ulasan (${reviews.length})`]].map(([t, l]) => <Chip key={t} className="justify-center" active={tab === t} onClick={() => setParams({ tab: t }, { replace: true })}>{l}</Chip>)}</div>
       {tab === 'chat' ? (rooms.length ? (
         <ul className="space-y-2 px-5 pb-6">{rooms.map(([email, a]) => { const n = unread(a, 's'); const m = a.chat.at(-1); return <li key={email}><Link to={`/owner/chat/${encodeURIComponent(email)}`} className="flex items-center gap-3 rounded-3xl bg-white p-4 text-sm"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-marigold font-display text-lg">{a.name.charAt(0)}</span><span className="min-w-0 flex-1"><b>{a.name}</b><span className={`block truncate ${n ? 'font-bold' : 'text-mauve-soft'}`}>{m.from === 's' ? 'Kamu: ' : ''}{m.text}</span></span>{n > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-berry px-1.5 text-xs font-bold text-white">{n}</span>}</Link></li> })}</ul>

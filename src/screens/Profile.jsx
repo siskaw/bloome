@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { CalendarHeart, ChevronRight, CircleHelp, Clock, Heart, MapPin, MessageCircle, Package, Pencil, Settings, Star, Store, TicketPercent, Truck, Wallet } from 'lucide-react'
-import { CartButton, Screen } from '../components/layout'
+import { CalendarHeart, ChevronLeft, ChevronRight, CircleHelp, Clock, Heart, MapPin, MessageCircle, Package, Pencil, Settings, Star, Store, TicketPercent, Truck, Wallet } from 'lucide-react'
+import { Badge, CartButton, Screen } from '../components/layout'
 import { Button } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
 import { unread } from '../lib/reviews'
@@ -14,15 +14,15 @@ export function Avatar({ account, className = 'h-14 w-14 text-xl' }) {
 }
 
 const Card = ({ title, action, onAction, children }) => (
-  <section className="rounded-3xl bg-white p-4">
+  <section className="rounded-2xl bg-white p-4">
     <div className="mb-3 flex min-h-6 items-center justify-between"><h2 className="font-display text-lg">{title}</h2>{action && <button onClick={onAction} className="relative flex items-center gap-0.5 text-xs text-mauve-soft before:absolute before:-inset-3">{action}<ChevronRight size={14} /></button>}</div>
     {children}
   </section>
 )
 
 const Tile = ({ icon: I, label, n, onClick }) => (
-  <button onClick={onClick} className="flex min-h-16 flex-col items-center gap-1.5 text-center text-xs leading-tight">
-    <span className="relative"><I size={24} strokeWidth={1.7} className="text-mauve" />{n > 0 && <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">{n}</span>}</span>{label}
+  <button onClick={onClick} className="flex flex-col items-center gap-1.5 text-center text-xs leading-tight">
+    <span className="relative"><I size={24} strokeWidth={1.7} className="text-mauve" />{n > 0 && <Badge n={n} />}</span>{label}
   </button>
 )
 
@@ -37,7 +37,8 @@ export default function Profile() {
   return (
     <Screen nav>
       <div className="rounded-b-[28px] bg-berry px-5 pb-6 pt-4 text-white">
-        <div className="flex items-center justify-end gap-2 text-mauve-ink">
+        <div className="flex items-center gap-2 text-mauve-ink">
+          <button onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/home'))} aria-label="Kembali" className="mr-auto grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white"><ChevronLeft size={22} /></button>
           <button onClick={go('/me/settings')} aria-label="Pengaturan" className="grid h-10 w-10 place-items-center rounded-full bg-white"><Settings size={19} /></button>
           <CartButton />
         </div>

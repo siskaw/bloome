@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Boxes, ClipboardList, LayoutDashboard, LogOut, MessageCircle, Pencil, Plus, Search, TicketPercent } from 'lucide-react'
-import { Header, Screen } from '../components/layout'
+import { Badge, Header, Screen } from '../components/layout'
 import { BottomSheet, Button, Chip, EmptyState, Field, Modal, QuantitySelector, SimBadge, inputCls } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
 import ItemArt, { FlowerPhoto } from '../components/ItemArt'
@@ -41,11 +41,12 @@ function OwnerNav() {
   const { accounts, user } = useStore()
   const chats = Object.values(accounts).filter((a) => a.role !== 'owner' && !!a.demo === !!accounts[user?.email]?.demo).reduce((n, a) => n + unread(a, 's'), 0)
   const todo = useOrders().filter((o) => ['new', 'photo', 'pack', 'request'].includes(ownerStatus(o))).length
+  const badge = { '/owner/orders': todo, '/owner/talk': chats }
   return (
     <nav aria-label="Menu pemilik" className="grid shrink-0 grid-cols-5 bg-mauve pb-[max(env(safe-area-inset-bottom),6px)] pt-2 text-white">
       {[['/owner', 'Ringkasan', LayoutDashboard], ['/owner/orders', 'Pesanan', ClipboardList], ['/owner/products', 'Produk', Boxes], ['/owner/talk', 'Chat', MessageCircle], ['/owner/vouchers', 'Voucher', TicketPercent]].map(([to, l, I]) => (
         <NavLink key={to} to={to} end={to === '/owner'} className={({ isActive }) => `flex flex-col items-center gap-1 py-1.5 text-xs ${isActive ? 'font-bold' : 'text-white/75'}`}>
-          <span className="relative"><I size={21} />{to === '/owner/talk' && chats > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{chats}</span>}{to === '/owner/orders' && todo > 0 && <span className="absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-dusty px-1 text-xs font-bold text-mauve-ink">{todo}</span>}</span>{l}
+          <span className="relative"><I size={21} />{badge[to] > 0 && <Badge n={badge[to]} />}</span>{l}
         </NavLink>
       ))}
     </nav>
@@ -106,13 +107,13 @@ function OwnerActions({ o }) {
     if (!file) return
     try { ownerUpdate(o.email, o.id, 'proof', await shrink(file)) } catch { showToast('Foto tidak bisa dibaca. Pakai JPG atau PNG.') }
   }
-  const main = (l, f) => <Button size="sm" variant="dark" className="!h-11" onClick={f}>{l}</Button>
-  const alt = (l, f) => <Button size="sm" variant="secondary" className="!h-11" onClick={f}>{l}</Button>
+  const main = (l, f) => <Button size="sm" className="!h-10 !px-2" onClick={f}>{l}</Button>
+  const alt = (l, f) => <Button size="sm" variant="secondary" className="!h-10 !px-2" onClick={f}>{l}</Button>
   return (
     <>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex items-center gap-2 [&>*]:flex-1 [&>span]:text-center">
         {st === 'new' && <>{alt('Tolak', () => setSheet('reject'))}{main('Kemas pesanan', () => ownerUpdate(o.email, o.id, 'pack'))}</>}
-        {st === 'photo' && <label className="grid h-11 cursor-pointer place-items-center rounded-full bg-berry px-4 text-sm font-medium text-white focus-within:outline-2 focus-within:outline-mauve">{o.proof ? 'Unggah foto revisi' : 'Unggah foto buket'}<input type="file" accept="image/*" onChange={upload} className="sr-only" /></label>}
+        {st === 'photo' && <label className="grid h-10 cursor-pointer place-items-center rounded-full bg-berry px-4 text-sm font-medium text-white focus-within:outline-2 focus-within:outline-mauve">{o.proof ? 'Unggah foto revisi' : 'Unggah foto buket'}<input type="file" accept="image/*" onChange={upload} className="sr-only" /></label>}
         {st === 'proof' && <span className="text-sm text-mauve-soft">Menunggu persetujuan pelanggan</span>}
         {st === 'pack' && main('Kirim pesanan', () => setSheet('ship'))}
         {st === 'request' && <>{alt('Tolak pembatalan', () => ownerUpdate(o.email, o.id, 'keep'))}{main('Setujui', () => ownerUpdate(o.email, o.id, 'cancel', o.cancelRequest))}</>}
@@ -136,14 +137,14 @@ export function OwnerOrders() {
   const tab = LABEL[params.get('tab')] ? params.get('tab') : 'new'
   const list = orders.filter((o) => ownerStatus(o) === tab)
   return (
-    <Page header={<Header title="Pesanan masuk" back={false} right={<SimBadge />} />}>
-      <div className="no-scrollbar sticky top-0 z-10 flex overflow-x-auto bg-ivory px-3" role="tablist">
-        {TABS.map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setParams({ tab: t }, { replace: true })} className={`h-12 shrink-0 border-b-2 px-3 text-sm ${tab === t ? 'border-mauve font-bold' : 'border-line text-mauve-soft'}`}>{l}{count(t) > 0 && ` (${count(t)})`}</button>)}
+    <Page header={<Header title="Pesanan masuk" backTo="/owner" right={<SimBadge />} />}>
+      <div className="sticky top-0 z-10 grid grid-cols-3 gap-2 bg-ivory px-5 pb-2" role="tablist" aria-label="Status pesanan">
+        {TABS.map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setParams({ tab: t }, { replace: true })} className={`flex h-10 items-center justify-center gap-1 rounded-full px-1 text-xs ${tab === t ? 'bg-berry font-medium text-white' : 'bg-white'}`}>{l.replace('Menunggu setuju', 'Tunggu setuju')}{count(t) > 0 && <b className={tab === t ? 'text-marigold' : 'text-berry'}>{count(t)}</b>}</button>)}
       </div>
       {list.length ? (
         <ul className="space-y-3 px-5 py-4">
           {list.map((o) => (
-            <li key={o.id} className="rounded-3xl bg-white p-4 text-sm">
+            <li key={o.id} className="rounded-2xl bg-white p-4 text-sm">
               <Link to={`/owner/order/${o.id}`} className="block">
                 <p className="flex justify-between gap-2"><b>{o.customer}</b><span className="text-mauve-soft">{o.id}</span></p>
                 <div className="my-3 flex gap-3"><div className="h-16 w-14 shrink-0"><ItemArt item={o.items[0].view} width={200} className="h-full w-full" /></div><div className="min-w-0"><p>{o.items.map((i) => `${i.view.name} x${i.qty}`).join(', ')}</p><p className="mt-1 text-mauve-soft">{o.courier || COURIERS[0].name}, {formatDate(o.deliveryDate, { day: 'numeric', month: 'short' })}, {o.slot}</p><b>{rupiah(o.total)}</b></div></div>
@@ -254,7 +255,7 @@ export function OwnerProducts() {
   const view = params.get('view') === 'stems' ? 'stems' : ''
   const list = PRODUCTS.filter((p) => (!dept || p.dept === dept) && p.name.toLowerCase().includes(q.trim().toLowerCase()))
   return (
-    <Page header={<Header title="Produk" back={false} right={<Button size="sm" className="!h-11" onClick={() => setParams({ edit: 'new' })}><Plus size={17} /> Tambah</Button>} />}>
+    <Page header={<Header title="Produk" backTo="/owner" right={<Button size="sm" className="!h-10" onClick={() => setParams({ edit: 'new' })}><Plus size={17} /> Tambah</Button>} />}>
       <div className="grid grid-cols-2 gap-2 px-5 pb-3">{[['', 'Produk'], ['stems', 'Bunga DIY']].map(([v, l]) => <Chip key={v} className="justify-center" active={view === v} onClick={() => setParams(v ? { view: v } : {}, { replace: true })}>{l}</Chip>)}</div>
       {view === 'stems' ? <Stems /> : <div className="px-5 pb-6">
         <label className="flex h-12 items-center gap-3 rounded-full bg-white px-4"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari produk" aria-label="Cari produk" className="min-w-0 flex-1 bg-transparent focus:outline-none" /></label>
@@ -286,7 +287,7 @@ export function OwnerVouchers() {
     setF(null)
   }
   return (
-    <Page header={<Header title="Voucher" back={false} right={<Button size="sm" className="!h-11" onClick={() => { setEr(''); setF({ code: '', value: '10', max: '20000' }) }}><Plus size={17} /> Tambah</Button>} />}>
+    <Page header={<Header title="Voucher" backTo="/owner" right={<Button size="sm" className="!h-10" onClick={() => { setEr(''); setF({ code: '', value: '10', max: '20000' }) }}><Plus size={17} /> Tambah</Button>} />}>
       <ul className="space-y-3 px-5 pb-6">{vouchers.map((v) => <li key={v.code} className="rounded-3xl bg-white p-4 text-sm"><label className="flex min-h-11 items-center gap-3"><span className="flex-1"><b>{v.code}</b><br />{v.label}</span><input type="checkbox" checked={v.active} onChange={(e) => saveVoucher(v.code, { ...v, active: e.target.checked })} aria-label={`Aktifkan ${v.code}`} className="h-6 w-6 accent-[#5B454B]" /></label><button onClick={() => setDel(v)} className="h-11 font-medium underline underline-offset-4">Hapus</button></li>)}{!vouchers.length && <li className="text-sm text-mauve-soft">Belum ada voucher.</li>}</ul>
       <BottomSheet open={!!f} title="Voucher baru" onClose={() => setF(null)} footer={<Button full onClick={save}>Simpan</Button>}>
         {f && <div className="space-y-4 pt-2">{[['code', 'Kode', 'text'], ['value', 'Diskon (%)', 'numeric'], ['max', 'Maksimal diskon (Rp)', 'numeric']].map(([k, l, m]) => <Field key={k} label={l}><input className={`${inputCls} ${k === 'code' ? 'uppercase' : ''}`} inputMode={m} value={f[k]} onChange={(e) => { setEr(''); setF({ ...f, [k]: m === 'numeric' ? e.target.value.replace(/\D/g, '') : e.target.value }) }} /></Field>)}{er && <p role="alert" className="text-sm text-[#8F2439]">{er}</p>}</div>}

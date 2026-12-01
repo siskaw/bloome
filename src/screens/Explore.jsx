@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, SearchX, X } from 'lucide-react'
-import { Screen, CartButton } from '../components/layout'
+import { Header, Screen, CartButton } from '../components/layout'
 import { BottomSheet, Button, Chip, EmptyState } from '../components/ui'
 import ProductCard from '../components/ProductCard'
 import MenuIcon from '../components/MenuIcon'
@@ -72,14 +72,10 @@ export default function Explore() {
   }
 
   return (
-    <Screen nav>
-      <div className="sticky top-0 z-10 bg-ivory px-5 pb-3 pt-5">
-        <div className="flex items-center justify-between">
-          <h1 className="font-display text-3xl">Explore</h1>
-          <CartButton />
-        </div>
-        <div className="mt-3 flex gap-2">
-          <div className="flex h-12 flex-1 items-center gap-2 rounded-full border border-line bg-white px-4 focus-within:border-dusty">
+    <Screen nav header={<Header title="Explore" right={<CartButton />} />}>
+      <div className="sticky top-0 z-10 bg-ivory px-5 pb-3">
+        <div className="flex gap-2">
+          <div className="flex h-11 flex-1 items-center gap-2 rounded-full border border-line bg-white px-4 focus-within:border-dusty">
             <Search size={18} className="text-mauve-soft" />
             <input
               autoFocus={params.get('focus') === '1'}
@@ -91,7 +87,7 @@ export default function Explore() {
             />
             {query && <button onClick={() => setQuery('')} aria-label="Hapus pencarian"><X size={16} /></button>}
           </div>
-          <button onClick={() => { setDraft(filters); setSheet(true) }} className="relative grid h-12 w-12 place-items-center rounded-full bg-mauve text-white" aria-label="Filter">
+          <button onClick={() => { setDraft(filters); setSheet(true) }} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mauve text-white" aria-label="Filter">
             <SlidersHorizontal size={18} />
             {activeCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-dusty text-xs font-bold text-mauve-ink">{activeCount}</span>}
           </button>

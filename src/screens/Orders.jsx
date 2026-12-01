@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Check, CheckCircle2, ChevronRight, ClipboardList, MapPin, Star } from 'lucide-react'
-import { CartButton, Header, Screen } from '../components/layout'
+import { Check, CheckCircle2, CircleCheck, CircleX, ClipboardList, MapPin, Package, Star, Truck, Wallet } from 'lucide-react'
+import { Badge, CartButton, Header, Screen } from '../components/layout'
 import { BottomSheet, Button, EmptyState, Modal, SimBadge, inputCls } from '../components/ui'
 import ItemArt from '../components/ItemArt'
 import GreetingCard from '../components/GreetingCard'
@@ -44,16 +44,16 @@ function Actions({ order, status, detail }) {
   const [stars, setStars] = useState(5)
   const [review, setReview] = useState('')
   const open = (tab) => navigate(`/orders?tab=${tab}`, { replace: true })
-  const again = <Button size="sm" variant="secondary" className="!h-11" onClick={() => { buyAgain(order.id); navigate('/cart') }}>Beli lagi</Button>
-  const cancel = <Button size="sm" variant="secondary" className="!h-11" onClick={() => setSheet('cancel')}>Batalkan</Button>
-  const main = (label, onClick) => <Button size="sm" variant="dark" className="!h-11" onClick={onClick}>{label}</Button>
+  const again = <Button size="sm" variant="secondary" className="!h-10 !px-2" onClick={() => { buyAgain(order.id); navigate('/cart') }}>Beli lagi</Button>
+  const cancel = <Button size="sm" variant="secondary" className="!h-10 !px-2" onClick={() => setSheet('cancel')}>Batalkan</Button>
+  const main = (label, onClick) => <Button size="sm" className="!h-10 !px-2" onClick={onClick}>{label}</Button>
   return (
     <>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex items-center gap-2 [&>*]:flex-1 [&>span]:justify-center [&>span]:text-center">
         {status === 'unpaid' && <>{cancel}{main('Bayar sekarang', () => navigate(`/order/${order.id}/pay`))}</>}
-        {status === 'packed' && <>{order.cancelRequest ? <span className="flex h-11 items-center text-sm">Menunggu persetujuan batal</span> : order.cancelRejected ? <span className="flex h-11 items-center text-sm">Pembatalan ditolak toko</span> : cancel}{!detail && main(proofState(order) === 'wait' ? 'Cek foto buket' : 'Lihat rincian', () => navigate(`/order/${order.id}`))}</>}
-        {status === 'shipped' && <>{!detail && <Button size="sm" variant="secondary" className="!h-11" onClick={() => navigate(`/order/${order.id}`)}>Lacak</Button>}{main('Pesanan diterima', () => setSheet('receive'))}</>}
-        {status === 'done' && <>{again}{order.rating ? <span className="flex h-11 items-center gap-1 px-2 text-sm"><Star size={16} className="fill-[#E8B15A] text-[#E8B15A]" /> {order.rating}/5</span> : main('Beri ulasan', () => setSheet('rate'))}</>}
+        {status === 'packed' && <>{order.cancelRequest ? <span className="flex h-10 items-center text-xs">Menunggu persetujuan batal</span> : order.cancelRejected ? <span className="flex h-10 items-center text-xs">Pembatalan ditolak toko</span> : cancel}{!detail && main(proofState(order) === 'wait' ? 'Cek foto buket' : 'Lihat rincian', () => navigate(`/order/${order.id}`))}</>}
+        {status === 'shipped' && <>{!detail && <Button size="sm" variant="secondary" className="!h-10 !px-2" onClick={() => navigate(`/order/${order.id}`)}>Lacak</Button>}{main('Pesanan diterima', () => setSheet('receive'))}</>}
+        {status === 'done' && <>{again}{order.rating ? <span className="flex h-10 items-center gap-1 px-2 text-sm"><Star size={16} className="fill-[#E8B15A] text-[#E8B15A]" /> {order.rating}/5</span> : main('Beri ulasan', () => setSheet('rate'))}</>}
         {status === 'cancelled' && again}
       </div>
       <BottomSheet open={sheet === 'cancel'} title="Alasan pembatalan" onClose={() => setSheet('')}
@@ -108,12 +108,17 @@ function ProofCard({ order, now }) {
 
 function Item({ i }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="h-16 w-14 shrink-0"><ItemArt item={i.view} width={200} className="h-full w-full" /></div>
-      <div className="min-w-0 flex-1 text-sm"><p className="truncate font-medium">{i.view.name}</p><p className="truncate text-xs text-mauve-soft">{i.view.sub}</p><p className="flex justify-between"><span>x{i.qty}</span><span className="tabular-nums">{rupiah(i.unitPrice)}</span></p></div>
+    <div className="flex gap-3">
+      <div className="h-16 w-16 shrink-0"><ItemArt item={i.view} width={200} className="h-full w-full" round="rounded-xl" /></div>
+      <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+        <div><p className="truncate text-sm font-medium leading-tight">{i.view.name}</p><p className="mt-0.5 truncate text-xs text-mauve-soft">{i.view.sub}</p></div>
+        <p className="flex justify-between text-xs"><span className="text-mauve-soft">x{i.qty}</span><span className="tabular-nums">{rupiah(i.unitPrice)}</span></p>
+      </div>
     </div>
   )
 }
+
+const TAB_ICON = { unpaid: [Wallet, 'Bayar'], packed: [Package, 'Dikemas'], shipped: [Truck, 'Dikirim'], done: [CircleCheck, 'Selesai'], cancelled: [CircleX, 'Batal'] }
 
 // Pesanan Saya
 export function OrderHistory() {
@@ -125,26 +130,30 @@ export function OrderHistory() {
   const tab = TAB_LABEL[params.get('tab')] ? params.get('tab') : ORDER_TABS.find(([t]) => count(t))?.[0] || 'unpaid'
   const list = orders.filter((o) => orderStatus(o, now) === tab)
   return (
-    <Screen nav header={<Header title="Pesanan Saya" back={false} right={<CartButton />} />}>
-      <div className="no-scrollbar sticky top-0 z-10 flex overflow-x-auto bg-ivory px-3" role="tablist">
-        {ORDER_TABS.map(([t, l]) => (
-          <button key={t} role="tab" aria-selected={tab === t} ref={(el) => { if (el && tab === t) el.parentElement.scrollLeft = el.offsetLeft - el.parentElement.offsetLeft - 60 }}
-            onClick={() => setParams({ tab: t }, { replace: true })} className={`h-12 shrink-0 border-b-2 px-3 text-sm ${tab === t ? 'border-mauve font-bold' : 'border-line text-mauve-soft'}`}>
-            {l}{count(t) > 0 && ` (${count(t)})`}
-          </button>
-        ))}
+    <Screen nav header={<Header title="Pesanan Saya" right={<CartButton />} />}>
+      <div className="sticky top-0 z-10 grid grid-cols-5 bg-ivory px-3" role="tablist" aria-label="Status pesanan">
+        {ORDER_TABS.map(([t]) => {
+          const [I, l] = TAB_ICON[t]
+          const on = tab === t
+          return (
+            <button key={t} role="tab" aria-selected={on} aria-label={`${TAB_LABEL[t]}, ${count(t)} pesanan`} onClick={() => setParams({ tab: t }, { replace: true })}
+              className={`flex h-16 flex-col items-center justify-center gap-1.5 border-b-2 text-xs ${on ? 'border-berry font-bold text-berry' : 'border-line text-mauve-soft'}`}>
+              <span className="relative"><I size={20} strokeWidth={on ? 2.2 : 1.8} />{count(t) > 0 && <Badge n={count(t)} />}</span>{l}
+            </button>
+          )
+        })}
       </div>
       {list.length ? (
         <ul className="space-y-3 px-5 py-4">
           {list.map((o) => {
             const st = orderStatus(o, now)
             return (
-              <li key={o.id} className="rounded-3xl bg-white p-4">
+              <li key={o.id} className="rounded-2xl bg-white p-4">
                 <Link to={`/order/${o.id}`} className="block">
-                  <div className="mb-3 flex justify-between text-xs"><span className="text-mauve-soft">{o.id}</span><b>{TAB_LABEL[st]}</b></div>
+                  <div className="mb-3 flex items-center justify-between border-b border-line pb-3 text-xs"><span className="text-mauve-soft">{o.id}</span><span className="font-bold text-berry">{TAB_LABEL[st]}</span></div>
                   <Item i={o.items[0]} />
-                  {o.items.length > 1 && <p className="mt-2 text-center text-xs text-mauve-soft">+ {o.items.length - 1} produk lain</p>}
-                  <p className="my-3 flex justify-between border-t border-line pt-3 text-sm"><span>{o.items.reduce((n, i) => n + i.qty, 0)} produk</span><span>Total <b className="tabular-nums">{rupiah(o.total)}</b></span></p>
+                  {o.items.length > 1 && <p className="mt-2 text-xs text-mauve-soft">+ {o.items.length - 1} produk lain</p>}
+                  <p className="mb-4 mt-3 flex items-center justify-between"><span className="text-xs text-mauve-soft">Total {o.items.reduce((n, i) => n + i.qty, 0)} produk</span><b className="text-sm tabular-nums text-berry">{rupiah(o.total)}</b></p>
                   {st === 'unpaid' && <p className="mb-3 text-sm">Bayar dalam <b className="tabular-nums">{clock(payLeft(o, now))}</b></p>}
                   {st === 'cancelled' && <p className="mb-3 text-sm text-mauve-soft">{cancelReason(o)}</p>}
                 </Link>

@@ -40,6 +40,9 @@ export function Header({ title, back = true, backTo, right, subtitle }) {
   )
 }
 
+// Angka kecil di sudut ikon, satu bentuk untuk seluruh aplikasi.
+export const Badge = ({ n }) => <span className="absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold leading-none text-mauve-ink ring-2 ring-white">{n > 99 ? '99' : n}</span>
+
 // Ikon pesan dan keranjang selalu berdampingan di kepala halaman.
 export function CartButton() {
   const account = useAccount()
@@ -48,8 +51,7 @@ export function CartButton() {
   return (
     <div className="flex shrink-0 gap-2">
       <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-10 w-10 place-items-center rounded-full bg-white transition active:scale-[.97]">
-        <MessageCircle size={19} />
-        {chats > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{chats}</span>}
+        <span className="relative"><MessageCircle size={19} />{chats > 0 && <Badge n={chats} />}</span>
       </button>
       <CartIcon />
     </div>
@@ -61,12 +63,7 @@ function CartIcon() {
   const navigate = useNavigate()
   return (
     <button data-cart onClick={() => navigate('/cart')} className="relative grid h-10 w-10 place-items-center rounded-full bg-white" aria-label={`Keranjang, ${count} item`}>
-      <ShoppingBag size={19} />
-      {count > 0 && (
-        <span key={count} className="bump absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">
-          {count}
-        </span>
-      )}
+      <span key={count} className={`relative ${count ? 'bump' : ''}`}><ShoppingBag size={19} />{count > 0 && <Badge n={count} />}</span>
     </button>
   )
 }
@@ -84,8 +81,9 @@ export function BottomNav() {
   const all = useStore((s) => s.orders.filter(orderActive).length)
   const active = account?.prefs?.order === false ? 0 : all
   const chats = account?.prefs?.chat === false ? 0 : unread(account, 'c')
+  const badge = (to) => (to === '/profile' ? chats : to === '/orders' ? active : 0)
   return (
-    <nav className="grid shrink-0 grid-cols-5 rounded-t-[28px] bg-white pb-[max(env(safe-area-inset-bottom),6px)] pt-2 shadow-[0_-6px_24px_rgba(91,69,75,0.08)]">
+    <nav aria-label="Menu utama" className="grid shrink-0 grid-cols-5 rounded-t-[28px] bg-white pb-[max(env(safe-area-inset-bottom),6px)] pt-2 shadow-[0_-6px_24px_rgba(91,69,75,0.08)]">
       {tabs.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
@@ -97,9 +95,10 @@ export function BottomNav() {
           {({ isActive }) => (
             <>
               <span className={`relative grid h-8 w-14 place-items-center rounded-full transition ${isActive ? 'bump bg-berry text-white' : ''}`}>
-                <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
-                {to === '/profile' && chats > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{chats}</span>}
-                {to === '/orders' && active > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{active}</span>}
+                <span className="relative">
+                  <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
+                  {badge(to) > 0 && <Badge n={badge(to)} />}
+                </span>
               </span>
               {label}
             </>
