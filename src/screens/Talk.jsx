@@ -138,6 +138,7 @@ export function OwnerChat() {
 
 export function ChatButton({ to = '/chat', label = 'Chat toko', className = '', text }) {
   const navigate = useNavigate()
-  const n = unread(useAccount(), 'c')
+  const account = useAccount()
+  const n = account?.prefs?.chat === false ? 0 : unread(account, 'c')
   return <button onClick={() => navigate(to)} aria-label={n ? `${label}, ${n} pesan baru` : label} className={`relative h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-white transition active:scale-[.97] ${className || 'grid place-items-center'}`}><MessageCircle size={21} />{text}{n > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">{n}</span>}</button>
 }

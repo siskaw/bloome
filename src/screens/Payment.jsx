@@ -60,15 +60,15 @@ export default function Payment() {
         </div>
         {left > 0 && (order.payment === 'va' ? (
           <section className="mt-5 rounded-3xl bg-white p-5">
-            <p className="text-xl font-bold">{provider} Virtual Account</p>
+            <p className="text-sm font-bold">{provider} Virtual Account</p>
             <p className="mt-4 text-sm text-mauve-soft">Nomor Virtual Account</p>
-            <b className="text-lg tabular-nums">•••• •••• •••• {digits(id).slice(-4)}</b>
+            <b className="text-sm tabular-nums">•••• •••• •••• {digits(id).slice(-4)}</b>
             <p className="mt-1 text-xs text-mauve-soft">Nomor lengkap terbit setelah toko terhubung ke payment gateway.</p>
             <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-sm text-mauve-soft"><li>Buka aplikasi {provider}, pilih Virtual Account.</li><li>Masukkan nomor VA dan cek total tagihan.</li><li>Konfirmasi, lalu kembali ke halaman ini.</li></ol>
           </section>
         ) : (
           <section className="mt-5 rounded-3xl bg-white p-5 text-center">
-            <p className="mb-4 text-xl font-bold">{provider}</p>
+            <p className="mb-4 text-sm font-bold">{provider}</p>
             <DemoQR seed={id} />
             <p className="mt-4 text-sm text-mauve-soft">Buka {provider}, pindai QR, lalu konfirmasi di halaman ini.</p>
           </section>

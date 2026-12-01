@@ -16,6 +16,7 @@ const blankData = () => ({
   orders: [],
   moments: [],
   addresses: [],
+  viewed: [], // produk yang terakhir dibuka
   draft: emptyDraft(),
   orderCard: null,
   checkout: {}, // isian checkout, supaya tidak hilang saat pindah layar
@@ -58,6 +59,7 @@ export const useStore = create(
           ...own, cart,
           wishlist: [...new Set([...own.wishlist, ...guest.wishlist])],
           orders: [...guest.orders, ...own.orders], moments: [...own.moments, ...guest.moments], addresses: [...own.addresses, ...guest.addresses],
+          viewed: [...new Set([...(guest.viewed || []), ...(own.viewed || [])])].slice(0, 30),
           draft: guest.draft.flowers.length ? guest.draft : own.draft,
           orderCard: guest.orderCard || own.orderCard,
           checkout: { ...own.checkout, ...guest.checkout },
@@ -262,6 +264,35 @@ export const useStore = create(
         set({ orders: get().orders.map((o) => (o.id === id ? { ...o, rating, review: review.trim().slice(0, 300), reviewAt: new Date().toISOString() } : o)) })
         get().showToast('Terima kasih atas ulasanmu')
       },
+      pushViewed: (id) => {
+        const { accounts, user, viewed = [] } = get()
+        if (accounts[user?.email]?.prefs?.history === false || viewed[0] === id) return
+        set({ viewed: [id, ...viewed.filter((x) => x !== id)].slice(0, 30) })
+      },
+      clearViewed: () => set({ viewed: [] }),
+      setPref: (k, v) => {
+        const { accounts, user } = get()
+        if (!accounts[user?.email]) return
+        get().patchAccount(user.email, { prefs: { ...accounts[user.email].prefs, [k]: v } })
+        if (k === 'history' && !v) set({ viewed: [] })
+      },
+      saveProfile: ({ name, ...p }) => {
+        const before = get()
+        const { accounts, user } = before
+        const a = accounts[user.email]
+        try {
+          set({ accounts: { ...accounts, [user.email]: { ...a, ...(name && { name }), profile: { ...a.profile, ...p } } }, ...(name && { user: { ...user, name } }) })
+        } catch (e) {
+          set({ accounts, user })
+          throw e
+        }
+      },
+      deleteAccount: () => {
+        const { accounts, user } = get()
+        if (!accounts[user?.email] || accounts[user.email].demo) return
+        const { [user.email]: _, ...rest } = accounts
+        set({ ...blankData(), accounts: rest, user: null })
+      },
       patchAccount: (email, p) => set({ accounts: { ...get().accounts, [email]: { ...get().accounts[email], ...p } } }),
       // Chat disimpan per pelanggan; toko cuma satu.
       sendChat: (text, ref) => {
@@ -303,13 +334,21 @@ export const useStore = create(
       addMoment: (m) => set({ moments: [...get().moments, { ...m, id: uid() }] }),
       removeMoment: (id) => set({ moments: get().moments.filter((m) => m.id !== id) }),
 
+      // Selalu ada tepat satu alamat utama.
       saveAddress: (a) => {
         const id = a.id || uid()
-        const next = { ...a, id }
-        set({ addresses: a.id ? get().addresses.map((x) => (x.id === id ? next : x)) : [...get().addresses, next] })
+        const list = get().addresses
+        const primary = !!a.primary || !list.some((x) => x.primary && x.id !== id)
+        const next = { ...a, id, primary }
+        const rest = (x) => (primary ? { ...x, primary: false } : x)
+        set({ addresses: a.id ? list.map((x) => (x.id === id ? next : rest(x))) : [...list.map(rest), next] })
         return id
       },
-      removeAddress: (id) => set({ addresses: get().addresses.filter((a) => a.id !== id) }),
+      removeAddress: (id) => {
+        const left = get().addresses.filter((a) => a.id !== id)
+        if (left.length && !left.some((a) => a.primary)) left[0] = { ...left[0], primary: true }
+        set({ addresses: left })
+      },
 
       resetDemo: () => { set({ ...initialData(), onboarded: true }); applyShop(get().shop) },
     }),

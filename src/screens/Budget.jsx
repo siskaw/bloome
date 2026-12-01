@@ -41,7 +41,7 @@ export default function Budget() {
                 <span className="mr-2 font-bold">Rp</span>
                 <input inputMode="numeric" value={raw} placeholder="150.000"
                   onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 9); setRaw(d ? Number(d).toLocaleString('id-ID') : ''); setError('') }}
-                  className="min-w-0 flex-1 bg-transparent text-lg font-bold tabular-nums focus:outline-none" aria-label="Anggaran dalam rupiah" />
+                  className="min-w-0 flex-1 bg-transparent text-sm font-bold tabular-nums focus:outline-none" aria-label="Anggaran dalam rupiah" />
               </div>
             </Field>
             <div className="mt-3 flex flex-wrap gap-2">

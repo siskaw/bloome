@@ -32,7 +32,7 @@ export function Header({ title, back = true, backTo, right, subtitle }) {
         <span className="w-2" />
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-lg font-bold">{title}</h1>
+        <h1 className="truncate font-display text-lg">{title}</h1>
         {subtitle && <p className="truncate text-xs text-mauve-soft">{subtitle}</p>}
       </div>
       {right}
@@ -42,13 +42,14 @@ export function Header({ title, back = true, backTo, right, subtitle }) {
 
 // Ikon pesan dan keranjang selalu berdampingan di kepala halaman.
 export function CartButton() {
-  const chats = unread(useAccount(), 'c')
+  const account = useAccount()
+  const chats = account?.prefs?.chat === false ? 0 : unread(account, 'c')
   const navigate = useNavigate()
   return (
     <div className="flex shrink-0 gap-2">
       <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-10 w-10 place-items-center rounded-full bg-white transition active:scale-[.97]">
         <MessageCircle size={19} />
-        {chats > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">{chats}</span>}
+        {chats > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">{chats}</span>}
       </button>
       <CartIcon />
     </div>
@@ -62,7 +63,7 @@ function CartIcon() {
     <button data-cart onClick={() => navigate('/cart')} className="relative grid h-10 w-10 place-items-center rounded-full bg-white" aria-label={`Keranjang, ${count} item`}>
       <ShoppingBag size={19} />
       {count > 0 && (
-        <span key={count} className="bump absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">
+        <span key={count} className="bump absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-marigold px-1 text-xs font-bold text-mauve-ink">
           {count}
         </span>
       )}
@@ -79,8 +80,10 @@ const tabs = [
 ]
 
 export function BottomNav() {
-  const active = useStore((s) => s.orders.filter(orderActive).length)
-  const chats = unread(useAccount(), 'c')
+  const account = useAccount()
+  const all = useStore((s) => s.orders.filter(orderActive).length)
+  const active = account?.prefs?.order === false ? 0 : all
+  const chats = account?.prefs?.chat === false ? 0 : unread(account, 'c')
   return (
     <nav className="grid shrink-0 grid-cols-5 rounded-t-[28px] bg-white pb-[max(env(safe-area-inset-bottom),6px)] pt-2 shadow-[0_-6px_24px_rgba(91,69,75,0.08)]">
       {tabs.map(({ to, label, icon: Icon }) => (

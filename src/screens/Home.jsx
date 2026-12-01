@@ -134,7 +134,7 @@ export default function Home() {
           <div className="flex gap-2 text-mauve-ink">
             <CartButton />
             {account
-              ? <Link to="/profile" aria-label="Profil" className="grid h-10 w-10 place-items-center rounded-full bg-marigold font-display text-base">{user.name.charAt(0)}</Link>
+              ? <Link to="/profile" aria-label="Profil" className="grid h-10 w-10 place-items-center rounded-full bg-marigold font-display text-lg">{account.profile?.photo ? <img src={account.profile.photo} alt="" className="h-10 w-10 rounded-full object-cover" /> : user.name.charAt(0)}</Link>
               : <Link to="/login" className="grid h-10 place-items-center rounded-full bg-marigold px-4 text-sm font-medium">Masuk</Link>}
           </div>
         </div>
@@ -146,9 +146,9 @@ export default function Home() {
       </nav>
 
       <div className="mt-5 grid gap-3 px-5">
-        <VoucherStrip />
+        {account?.prefs?.promo !== false && <VoucherStrip />}
         {active && <Link to={`/order/${active.id}`} className={`${BOX} bg-mauve text-white`}><Truck size={22} className="shrink-0" /><BoxText title={TAB_LABEL[orderStatus(active)]} sub={active.id} /><ArrowRight size={17} className="shrink-0" /></Link>}
-        {upcoming && <Link to={`/explore?category=${OCCASIONS.find((o) => o.id === upcoming.occasion)?.category || ''}`} className={`${BOX} bg-[#FFE3B8]`}><Bell size={22} className="shrink-0" /><BoxText title={upcoming.title} sub={`${countdownLabel(upcoming.days)}, cari bunganya`} /><ArrowRight size={17} className="shrink-0" /></Link>}
+        {upcoming && account?.prefs?.moment !== false && <Link to={`/explore?category=${OCCASIONS.find((o) => o.id === upcoming.occasion)?.category || ''}`} className={`${BOX} bg-[#FFE3B8]`}><Bell size={22} className="shrink-0" /><BoxText title={upcoming.title} sub={`${countdownLabel(upcoming.days)}, cari bunganya`} /><ArrowRight size={17} className="shrink-0" /></Link>}
         <Link to="/chat" className={`${BOX} bg-mauve-ink text-white`}><MessageCircle size={22} className="shrink-0 text-marigold" /><BoxText title="Tanya toko" sub="Stok, susunan, atau pengiriman" /><ArrowRight size={17} className="shrink-0" /></Link>
       </div>
 
@@ -165,7 +165,7 @@ export default function Home() {
           {CATEGORIES.map((c, i) => (
             <Link key={c.id} to={`/explore?category=${c.id}`} className={`group relative overflow-hidden rounded-2xl text-white transition active:scale-[.97] h-32`}>
               <Photo id={PHOTOS[['tulip-garden', 'golden-hour', 'forever-red', 'little-joy'][i]]} width={420} className="h-full w-full transition duration-500 group-hover:scale-110" />
-              <span className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" /><b className="absolute bottom-3 left-3 font-display text-base">{c.label}</b>
+              <span className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" /><b className="absolute bottom-3 left-3 font-display text-lg">{c.label}</b>
             </Link>
           ))}
         </div>

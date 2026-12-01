@@ -86,7 +86,7 @@ Splash · Onboarding · Login/Register · Home · Explore/Catalog · Product Det
 
 Palet ini lebih tegas dari laporan awal, berdasarkan masukan bahwa versi pastel terasa kurang hidup.
 
-Tipografi: **Playfair Display** SemiBold untuk judul, **DM Sans** untuk isi (tombol Medium, harga Bold). Skala: 12 keterangan · 14 pendukung · 15 isi · 18 judul halaman · 20 judul bagian · 24 judul blok · 28 judul layar · 36 hero.
+Tipografi, empat gaya saja: **Judul** Playfair SemiBold 24, **Subjudul** Playfair SemiBold 18, **Isi** DM Sans 14 (tombol Medium, harga Bold), **Keterangan** DM Sans 12. Logo dikecualikan.
 
 ## Struktur
 
@@ -118,6 +118,10 @@ Pustaka QR: qrcode-generator (MIT).
 ## Coba tanpa daftar
 
 Tombol **Coba sebagai Pelanggan** dan **Coba sebagai Pemilik toko** membuka akun contoh berisi pesanan fiktif di semua status. Datanya terpisah dari akun yang didaftarkan sendiri; stok dan produk tetap satu toko.
+
+## Profil dan pengaturan
+
+Status pesanan, aktivitas (wishlist, dilihat, ulasan, momen), layanan (voucher, alamat, pesan, bantuan), ubah profil (foto, nama, bio, data opsional), ganti password, notifikasi, privasi, kurangi gerakan, dan hapus akun (perlu password dan tanpa pesanan berjalan).
 
 ## Dua sudut pandang, satu toko
 

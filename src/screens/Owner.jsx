@@ -72,7 +72,7 @@ export function OwnerHome() {
     <Page>
       <div className="bg-mauve px-5 pb-6 pt-6 text-white">
         <div className="flex items-start justify-between gap-3"><div><p className="text-sm text-white/80">Toko BLOOMÉ</p><h1 className="font-display text-3xl">Halo, {user.name}</h1></div><button onClick={leave} aria-label="Keluar" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10"><LogOut size={20} /></button></div>
-        <dl className="mt-6 grid grid-cols-2 gap-4"><div><dt className="text-sm text-white/80">Penjualan hari ini</dt><dd className="mt-1 text-2xl font-bold">{rupiah(sum(today))}</dd></div><div><dt className="text-sm text-white/80">Total penjualan</dt><dd className="mt-1 text-2xl font-bold">{rupiah(sum(sales))}</dd></div></dl>
+        <dl className="mt-6 grid grid-cols-2 gap-4"><div><dt className="text-sm text-white/80">Penjualan hari ini</dt><dd className="mt-1 text-sm font-bold">{rupiah(sum(today))}</dd></div><div><dt className="text-sm text-white/80">Total penjualan</dt><dd className="mt-1 text-sm font-bold">{rupiah(sum(sales))}</dd></div></dl>
         <p className="mt-2 text-sm text-white/80">{today.length} pesanan hari ini, {sales.length} seluruhnya (simulasi)</p>
       </div>
       <div className="space-y-6 px-5 py-6">
@@ -238,7 +238,7 @@ function Stems() {
       <ul className="mt-2 divide-y divide-line">
         {STEM_LIST.map((s) => {
           const n = stemsLeft(s.type, s.color)
-          return <li key={s.key} className="flex items-center gap-3 py-2.5 text-sm"><FlowerPhoto typeId={s.type} colorId={s.color} className="h-12 w-12 shrink-0 rounded-xl" /><span className="flex-1"><b>{s.name}</b>{n === 0 ? <><br />Habis</> : n <= 10 && <><br />Menipis</>}</span><button onClick={() => setStems(s.key, n - 1)} disabled={!n} aria-label={`Kurangi ${s.name}`} className="grid h-11 w-9 place-items-center text-xl disabled:opacity-30">−</button><input value={n} inputMode="numeric" aria-label={`Stok ${s.name}`} onChange={(e) => setStems(s.key, Number(e.target.value.replace(/\D/g, '').slice(0, 3)))} className="h-11 w-14 rounded-xl border border-line bg-white text-center font-bold" /><button onClick={() => setStems(s.key, n + 1)} aria-label={`Tambah ${s.name}`} className="grid h-11 w-9 place-items-center text-xl">+</button></li>
+          return <li key={s.key} className="flex items-center gap-3 py-2.5 text-sm"><FlowerPhoto typeId={s.type} colorId={s.color} className="h-12 w-12 shrink-0 rounded-xl" /><span className="flex-1"><b>{s.name}</b>{n === 0 ? <><br />Habis</> : n <= 10 && <><br />Menipis</>}</span><button onClick={() => setStems(s.key, n - 1)} disabled={!n} aria-label={`Kurangi ${s.name}`} className="grid h-11 w-9 place-items-center text-sm disabled:opacity-30">−</button><input value={n} inputMode="numeric" aria-label={`Stok ${s.name}`} onChange={(e) => setStems(s.key, Number(e.target.value.replace(/\D/g, '').slice(0, 3)))} className="h-11 w-14 rounded-xl border border-line bg-white text-center font-bold" /><button onClick={() => setStems(s.key, n + 1)} aria-label={`Tambah ${s.name}`} className="grid h-11 w-9 place-items-center text-sm">+</button></li>
         })}
       </ul>
     </div>

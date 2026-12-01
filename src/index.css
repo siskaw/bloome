@@ -17,15 +17,20 @@
   --color-mauve-soft: #70545E;
   --color-line: #EFE2DF;
 
-  /* Skala huruf: 12 keterangan · 14 pendukung · 15 isi · 18 judul halaman · 20 judul bagian · 24 judul blok · 28 judul layar · 36 hero */
+  /* EMPAT GAYA HURUF, masing-masing satu tugas:
+     1. Judul      Playfair SemiBold 24  nama layar, hero, nama produk, judul blok
+     2. Subjudul   Playfair SemiBold 18  kepala halaman, judul bagian
+     3. Isi        DM Sans 14            teks, input, tombol (Medium), harga (Bold)
+     4. Keterangan DM Sans 12            penjelas kecil, label ikon, lencana
+     Ukuran lain dipetakan ke empat ini; hanya logo yang boleh berbeda. */
   --text-xs: 0.75rem; --text-xs--line-height: 1.4;
   --text-sm: 0.875rem; --text-sm--line-height: 1.5;
-  --text-base: 0.9375rem; --text-base--line-height: 1.5;
-  --text-lg: 1.125rem; --text-lg--line-height: 1.35;
-  --text-xl: 1.25rem; --text-xl--line-height: 1.3;
-  --text-2xl: 1.5rem; --text-2xl--line-height: 1.25;
-  --text-3xl: 1.75rem; --text-3xl--line-height: 1.2;
-  --text-4xl: 2.25rem; --text-4xl--line-height: 1.1;
+  --text-base: 0.875rem; --text-base--line-height: 1.5;
+  --text-lg: 1.125rem; --text-lg--line-height: 1.3;
+  --text-xl: 1.125rem; --text-xl--line-height: 1.3;
+  --text-2xl: 1.5rem; --text-2xl--line-height: 1.2;
+  --text-3xl: 1.5rem; --text-3xl--line-height: 1.2;
+  --text-4xl: 1.5rem; --text-4xl--line-height: 1.2;
 
   --font-display: "Playfair Display", Georgia, serif;
   --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -55,7 +60,7 @@ body {
   background: #F1E4E0;
   color: var(--color-mauve);
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -112,3 +117,7 @@ a, button, label, input { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Pengaturan "Kurangi gerakan" */
+[data-calm='1'] *, [data-calm='1'] *::before, [data-calm='1'] *::after { animation: none !important; transition: none !important; }
+[data-calm='1'] .petal, [data-calm='1'] .spark, [data-calm='1'] .butterfly { display: none; }

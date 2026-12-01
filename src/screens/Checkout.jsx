@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronRight, MapPin, MessageSquareHeart, Plus, TicketPercent, Trash2, Wallet } from 'lucide-react'
 import { Header, Screen } from '../components/layout'
-import { Button, Chip, Field, SimBadge, inputCls } from '../components/ui'
+import { Button, Chip, Field, Modal, SimBadge, inputCls } from '../components/ui'
 import ItemArt from '../components/ItemArt'
 import { itemView } from './Cart'
 import { isSelected, useStore } from '../store'
@@ -22,7 +22,7 @@ function useCheckout() {
   const date = courier.sameDay ? todayISO() : f.date >= tomorrow ? f.date : tomorrow
   return {
     f, setCheckout, items, orderCard, addresses, payment, courier, date, tomorrow,
-    address: addresses.find((a) => a.id === f.addrId) || addresses[0],
+    address: addresses.find((a) => a.id === f.addrId) || addresses.find((a) => a.primary) || addresses[0],
     provider: list?.includes(f.provider) ? f.provider : list?.[0],
     slot: f.slot || TIME_SLOTS[1],
     t: checkoutTotals({ cart: items, orderCard, courier, voucherCode: f.voucher }),
@@ -63,7 +63,7 @@ export default function Checkout() {
 
   return (
     <Screen header={<Header title="Checkout" right={<SimBadge />} />}
-      footer={<div className="flex items-center gap-4"><div><p className="text-xs text-mauve-soft">Total pembayaran</p><p className="text-lg font-bold tabular-nums">{rupiah(t.total)}</p></div><Button className="flex-1" onClick={order}>Buat Pesanan</Button></div>}>
+      footer={<div className="flex items-center gap-4"><div><p className="text-xs text-mauve-soft">Total pembayaran</p><p className="text-sm font-bold tabular-nums">{rupiah(t.total)}</p></div><Button className="flex-1" onClick={order}>Buat Pesanan</Button></div>}>
       <div className="space-y-3 px-5 pb-6">
         <Row icon={MapPin} title={address ? `${address.recipient} · ${address.phone}` : 'Tambah alamat pengiriman'} value={address?.address || 'Wajib diisi'} error={missing && !address} onClick={() => navigate('/checkout/address')} />
 
@@ -105,7 +105,7 @@ export default function Checkout() {
   )
 }
 
-const blank = { recipient: '', phone: '', address: '', note: '' }
+const blank = { recipient: '', phone: '', address: '', note: '', label: 'Rumah', primary: false }
 export function AddressPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -114,6 +114,7 @@ export function AddressPage() {
   const { saveAddress, removeAddress } = useStore.getState()
   const [form, setForm] = useState(addresses.length ? null : { ...blank, ...(f.addr || {}) })
   const [errors, setErrors] = useState({})
+  const [del, setDel] = useState(null)
   const choose = (id) => { setCheckout({ addrId: id }); navigate(-1) }
   const save = (e) => {
     e.preventDefault()
@@ -139,6 +140,8 @@ export function AddressPage() {
             {input('recipient')}{input('phone', { inputMode: 'tel' })}
             <Field label="Alamat lengkap" error={errors.address}><textarea className={`${inputCls} min-h-24 resize-none`} value={form.address} onChange={set('address')} placeholder="Jalan, nomor, kecamatan, kota" /></Field>
             {input('note')}
+            <div><p className="mb-2 text-sm font-medium">Tandai sebagai</p><div className="flex gap-2">{['Rumah', 'Kantor', 'Lainnya'].map((l) => <Chip key={l} type="button" active={(form.label || 'Rumah') === l} onClick={() => setForm({ ...form, label: l })}>{l}</Chip>)}</div></div>
+            <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="h-5 w-5 accent-[#BE1E56]" checked={!!form.primary || !addresses.length} disabled={!addresses.length || (form.id && addresses.find((a) => a.id === form.id)?.primary)} onChange={(e) => setForm({ ...form, primary: e.target.checked })} />Jadikan alamat utama</label>
             <p className="text-xs text-mauve-soft">Gunakan data contoh. Alamat hanya tersimpan di browser ini.</p>
             {addresses.length > 0 && <Button full type="button" variant="ghost" onClick={() => { setForm(null); setErrors({}) }}>Batal</Button>}
           </form>
@@ -146,14 +149,15 @@ export function AddressPage() {
           <ul className="space-y-3">
             {addresses.map((a) => (
               <li key={a.id} className="rounded-3xl bg-white p-4 text-sm">
-                <label className="flex gap-3">{picking && <input type="radio" name="addr" checked={address?.id === a.id} onChange={() => choose(a.id)} onClick={() => address?.id === a.id && choose(a.id)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#5B454B]" />}<span><b>{a.recipient}</b> · {a.phone}<br /><span className="text-mauve-soft">{a.address}</span></span></label>
-                <div className="mt-1 flex justify-end"><button onClick={() => setForm({ ...blank, ...a })} className="h-11 px-3 font-medium underline underline-offset-4">Ubah</button><button onClick={() => removeAddress(a.id)} aria-label={`Hapus alamat ${a.recipient}`} className="grid h-11 w-11 place-items-center"><Trash2 size={17} /></button></div>
+                <label className="flex gap-3">{picking && <input type="radio" name="addr" checked={address?.id === a.id} onChange={() => choose(a.id)} onClick={() => address?.id === a.id && choose(a.id)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#5B454B]" />}<span className="min-w-0 flex-1"><b>{a.recipient}</b> · {a.phone}<span className="block break-words text-mauve-soft">{a.address}</span>{a.note && <span className="block text-xs text-mauve-soft">Catatan: {a.note}</span>}<span className="mt-2 flex gap-1.5 text-xs">{a.primary && <span className="rounded-full bg-blush px-2.5 py-0.5 text-berry">Utama</span>}<span className="rounded-full bg-ivory px-2.5 py-0.5">{a.label || 'Rumah'}</span></span></span></label>
+                <div className="mt-1 flex justify-end">{!a.primary && <button onClick={() => saveAddress({ ...a, primary: true })} className="h-11 px-3 font-medium text-berry">Jadikan utama</button>}<button onClick={() => setForm({ ...blank, ...a })} className="h-11 px-3 font-medium underline underline-offset-4">Ubah</button><button onClick={() => setDel(a)} aria-label={`Hapus alamat ${a.recipient}`} className="grid h-11 w-11 place-items-center"><Trash2 size={17} /></button></div>
               </li>
             ))}
             {!addresses.length && <p className="text-sm text-mauve-soft">Belum ada alamat.</p>}
           </ul>
         )}
       </div>
+      <Modal open={!!del} title="Hapus alamat?" onClose={() => setDel(null)} actions={<><Button variant="secondary" className="flex-1" onClick={() => setDel(null)}>Batal</Button><Button className="flex-1" onClick={() => { removeAddress(del.id); setDel(null) }}>Hapus</Button></>}>{del?.address}</Modal>
     </Screen>
   )
 }
@@ -173,7 +177,7 @@ export function VoucherPage() {
   }
   const save = (voucher) => checkoutTotals({ cart: items, orderCard, courier, voucherCode: voucher }).discount
   return (
-    <Screen header={<Header title="Pilih voucher" />} footer={<div className="flex items-center gap-4"><p className="text-sm">Hemat<br /><b className="text-lg">{rupiah(pick ? save(pick) : 0)}</b></p><Button className="flex-1" onClick={() => { setCheckout({ voucher: pick }); navigate(-1) }}>OK</Button></div>}>
+    <Screen header={<Header title="Pilih voucher" />} footer={<div className="flex items-center gap-4"><p className="text-sm">Hemat<br /><b className="text-sm">{rupiah(pick ? save(pick) : 0)}</b></p><Button className="flex-1" onClick={() => { setCheckout({ voucher: pick }); navigate(-1) }}>OK</Button></div>}>
       <div className="px-5 pb-6">
         <form onSubmit={apply} className="flex gap-2"><input value={code} onChange={(e) => { setCode(e.target.value); setMsg('') }} placeholder="Kode voucher" aria-label="Kode voucher" className={`${inputCls} uppercase placeholder:normal-case`} /><Button type="submit" variant="dark">Pakai</Button></form>
         <p role="status" className="min-h-7 px-1 pt-1 text-sm">{msg}</p>

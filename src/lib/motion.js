@@ -1,4 +1,4 @@
-export const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+export const calmMotion = () => document.documentElement.dataset.calm === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Foto produk terbang ke ikon keranjang.
 export function flyToCart(img) {

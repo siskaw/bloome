@@ -225,16 +225,3 @@ export function OrderTracking() {
     </Screen>
   )
 }
-
-// Baris status di Profile
-export function OrderShortcuts() {
-  const orders = useStore((s) => s.orders)
-  return (
-    <section className="mt-4 rounded-3xl bg-white p-4">
-      <Link to="/orders" className="flex items-center text-sm"><b className="flex-1">Pesanan Saya</b>Lihat semua<ChevronRight size={16} /></Link>
-      <div className="mt-3 grid grid-cols-4">
-        {ORDER_TABS.slice(0, 4).map(([t, l]) => <Link key={t} to={`/orders?tab=${t}`} className="py-1 text-center text-xs"><b className="block font-display text-2xl">{orders.filter((o) => orderStatus(o) === t).length}</b>{l}</Link>)}
-      </div>
-    </section>
-  )
-}

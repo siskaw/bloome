@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { useOwner, useStore } from './store'
+import { useAccount, useOwner, useStore } from './store'
 import { OwnerHome, OwnerOrder, OwnerOrders, OwnerProducts, OwnerVouchers } from './screens/Owner'
 import { Toast } from './components/ui'
 import { Splash, Onboarding } from './screens/Intro'
@@ -14,6 +14,7 @@ import BloomNotes from './screens/BloomNotes'
 import Payment from './screens/Payment'
 import Gift from './screens/Gift'
 import { Chat, OwnerChat, OwnerTalk } from './screens/Talk'
+import { DeletePage, EditProfile, HelpPage, MyReviews, NotificationPage, PrivacyPage, SecurityPage, SettingsPage, ViewedPage, VoucherList } from './screens/Me'
 import Shop from './screens/Shop'
 import ByoArrange from './screens/Arrange'
 import Budget from './screens/Budget'
@@ -64,6 +65,8 @@ function SidePanel() {
 // Pemilik yang sedang masuk selalu berada di sisi pemilik.
 function RoleGuard({ children }) {
   const owner = useOwner()
+  const calm = useAccount()?.prefs?.calm
+  useEffect(() => { document.documentElement.dataset.calm = calm ? '1' : '0' }, [calm])
   const { pathname } = useLocation()
   useEffect(() => {
     const sweep = () => useStore.getState().sweepExpired()
@@ -113,6 +116,16 @@ export default function App() {
               <Route path="/chat" element={<RequireAuth><Chat /></RequireAuth>} />
               <Route path="/owner/talk" element={<RequireOwner><OwnerTalk /></RequireOwner>} />
               <Route path="/owner/chat/:email" element={<RequireOwner><OwnerChat /></RequireOwner>} />
+              <Route path="/me/edit" element={<RequireAuth><EditProfile /></RequireAuth>} />
+              <Route path="/me/settings" element={<SettingsPage />} />
+              <Route path="/me/notifications" element={<RequireAuth><NotificationPage /></RequireAuth>} />
+              <Route path="/me/privacy" element={<RequireAuth><PrivacyPage /></RequireAuth>} />
+              <Route path="/me/security" element={<RequireAuth><SecurityPage /></RequireAuth>} />
+              <Route path="/me/delete" element={<RequireAuth><DeletePage /></RequireAuth>} />
+              <Route path="/me/viewed" element={<ViewedPage />} />
+              <Route path="/me/reviews" element={<RequireAuth><MyReviews /></RequireAuth>} />
+              <Route path="/me/vouchers" element={<VoucherList />} />
+              <Route path="/me/help" element={<HelpPage />} />
               <Route path="/budget" element={<Budget />} />
               <Route path="/wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
               <Route path="/cart" element={<Cart />} />

@@ -8,7 +8,7 @@ export const DEMO = { customer: 'alya@demo.bloome.test', owner: 'pemilik@demo.bl
 const SECOND = 'nadia@demo.bloome.test'
 
 const ago = (h) => new Date(Date.now() - h * 3600000).toISOString()
-const address = (recipient, phone, text) => ({ id: `demo-${recipient}`, recipient, phone, address: text, note: '' })
+const address = (recipient, phone, text) => ({ id: `demo-${recipient}`, recipient, phone, address: text, note: '', label: 'Rumah', primary: true })
 const ALYA = address('Alya (contoh)', '081200000001', 'Jl. Contoh No. 1, Jakarta Selatan')
 const NADIA = address('Nadia (contoh)', '081200000002', 'Jl. Contoh No. 2, Bandung')
 
@@ -53,11 +53,12 @@ export function demoAccounts() {
   const next = addDays(new Date(), 6)
   return {
     [DEMO.customer]: {
-      name: 'Alya', demo: true, role: 'customer',
+      name: 'Alya', demo: true, role: 'customer', profile: { bio: 'Pencinta tulip dan sore hari' },
       chat: [{ from: 'c', text: 'Kak, buket mataharinya bisa dikasih lebih banyak daun?', at: ago(0.5), ref: { type: 'order', id: 'DEMO-0008' } }], readC: ago(0),
       data: {
         orders: alya, addresses: [ALYA], wishlist: ['dome-rose', 'lavender-letter'],
         cart: [{ key: 'demo-c1', kind: 'product', productId: 'mug-daisy', qty: 1 }, { key: 'demo-c2', kind: 'product', productId: 'dried-mix', qty: 2 }],
+        viewed: ['tulip-garden', 'vas-luna', 'lilin-peony'],
         moments: [{ id: 'demo-m', title: 'Ulang tahun Mama', occasion: 'birthday', date: toISODate(next), remindDays: 7, yearly: true }],
       },
     },

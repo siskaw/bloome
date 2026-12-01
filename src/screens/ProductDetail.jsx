@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Check, ChevronRight, Flower2, Heart, Palette, Star } from 'lucide-react'
 import { Header, Screen, CartButton } from '../components/layout'
@@ -41,6 +41,8 @@ function Detail({ p }) {
   const liked = useStore((s) => s.wishlist.includes(p?.id))
   const toggle = useStore((s) => s.toggleWishlist)
   const add = useStore((s) => s.addProductToCart)
+  const shownId = p && !p.hidden ? p.id : null
+  useEffect(() => { if (shownId) useStore.getState().pushViewed(shownId) }, [shownId])
   if (!p || p.hidden) return <Screen header={<Header title="Produk" />}><EmptyState icon={Flower2} title="Produk tidak ditemukan" /></Screen>
 
   const d = DEPT_BY_ID[p.dept]
@@ -67,7 +69,7 @@ function Detail({ p }) {
         <p className="mt-2 text-center text-xs text-mauve-soft">Foto hanya gambaran, hasil bisa sedikit berbeda</p>
         <section className="mt-4 rounded-3xl border border-line bg-white p-5">
           <h1 className="font-display text-3xl">{p.name}</h1>
-          <p className="mt-1.5 text-2xl font-bold tabular-nums text-berry">{rupiah(p.price)}</p>
+          <p className="mt-1.5 text-sm font-bold tabular-nums text-berry">{rupiah(p.price)}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <span className="flex h-8 items-center gap-1.5 rounded-full bg-ivory px-3"><Star size={14} className="fill-[#E8B15A] text-[#E8B15A]" />{p.reviews ? <><b>{p.rating}</b><span className="text-mauve-soft">({p.reviews})</span></> : 'Produk baru'}</span>
             <span className="flex h-8 items-center rounded-full bg-ivory px-3">{stockOf(p) ? `Stok ${stockOf(p)}` : 'Stok habis'}</span>
@@ -98,7 +100,7 @@ function Detail({ p }) {
         {row(`Lainnya di ${d.title}`, same)}
       </div>
       <BottomSheet open={!!sheet} title={p.name} onClose={() => setSheet('')} footer={<Button full onClick={submit}>{sheet === 'cart' ? 'Masukkan Keranjang' : 'Beli Sekarang'}</Button>}>
-        <div className="flex gap-4"><Arch item={p} width={300} className="h-28 w-24 rounded-2xl" /><div><p className="text-xl font-bold">{rupiah(p.price * qty)}</p><p className="mt-1 text-sm text-mauve-soft">{info.map(([, v]) => v).join(' · ')}</p></div></div>
+        <div className="flex gap-4"><Arch item={p} width={300} className="h-28 w-24 rounded-2xl" /><div><p className="text-sm font-bold">{rupiah(p.price * qty)}</p><p className="mt-1 text-sm text-mauve-soft">{info.map(([, v]) => v).join(' · ')}</p></div></div>
         <div className="mt-5 flex items-center justify-between"><span className="font-medium">Jumlah</span><QuantitySelector value={qty} max={Math.min(10, stockOf(p))} onChange={setQty} /></div>
       </BottomSheet>
     </Screen>

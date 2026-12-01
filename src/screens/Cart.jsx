@@ -42,7 +42,7 @@ export default function Cart() {
     <Screen header={<Header title="Keranjang" backTo={fromByo ? '/home' : undefined} subtitle={count ? `${count} item` : undefined} right={<Link to="/orders" className="flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium hover:bg-blush"><ClipboardList size={18} /> Pesanan</Link>} />}
       footer={cart.length > 0 && (
         <div className="flex items-center gap-4">
-          <div><p className="text-xs text-mauve-soft">Subtotal</p><p className="text-lg font-bold tabular-nums">{rupiah(subtotal)}</p></div>
+          <div><p className="text-xs text-mauve-soft">Subtotal</p><p className="text-sm font-bold tabular-nums">{rupiah(subtotal)}</p></div>
           <Button className="flex-1" disabled={!picked.length} onClick={() => { useStore.getState().setCheckout({ buyNow: null }); navigate('/checkout') }}>{picked.length ? `Checkout (${pickedCount})` : 'Pilih item dulu'}</Button>
         </div>
       )}>

@@ -23,7 +23,7 @@ export default function BloomNotes() {
   const setOrderCard = useStore((s) => s.setOrderCard)
   // Nama penerima dan pengirim diisi otomatis dari data yang sudah ada.
   const { checkout, addresses, user, cart } = useStore()
-  const recipient = (addresses.find((a) => a.id === checkout.addrId) || addresses[0])?.recipient
+  const recipient = (addresses.find((a) => a.id === checkout.addrId) || addresses.find((a) => a.primary) || addresses[0])?.recipient
   const initial = (forOrder ? orderCard : draft.card) || { designId: 'ivory', to: (forOrder && recipient) || '', message: '', from: user?.email ? user.name : '' }
   const flowers = forOrder ? (checkout.buyNow ? [checkout.buyNow] : cart.filter(isSelected)).flatMap((i) => i.custom?.flowers.map((f) => ({ type: f.typeId })) || PRODUCT_BY_ID[i.productId]?.blooms || []) : draft.flowers.map((f) => ({ type: f.typeId }))
   const meaning = flowers.length ? meaningText(kindsOf(flowers)) : ''

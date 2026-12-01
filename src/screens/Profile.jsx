@@ -1,90 +1,90 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MessageCircle, CalendarHeart, ChevronRight, Heart, Info, LogOut, MapPin, RotateCcw } from 'lucide-react'
-import { Screen } from '../components/layout'
-import { BottomSheet, Button, Modal } from '../components/ui'
+import { CalendarHeart, ChevronRight, CircleHelp, Clock, Heart, MapPin, MessageCircle, Package, Pencil, Settings, Star, Store, TicketPercent, Truck, Wallet } from 'lucide-react'
+import { CartButton, Screen } from '../components/layout'
+import { Button } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
 import { unread } from '../lib/reviews'
-import { OrderShortcuts } from './Orders'
+import { orderStatus } from '../lib/orders'
 import { useAccount, useStore } from '../store'
+
+export function Avatar({ account, className = 'h-14 w-14 text-xl' }) {
+  return account?.profile?.photo
+    ? <img src={account.profile.photo} alt="" className={`shrink-0 rounded-full object-cover ${className}`} />
+    : <span className={`grid shrink-0 place-items-center rounded-full bg-marigold font-display text-mauve-ink ${className}`}>{(account?.name || 'T').charAt(0).toUpperCase()}</span>
+}
+
+const Card = ({ title, action, onAction, children }) => (
+  <section className="rounded-3xl bg-white p-4">
+    <div className="mb-3 flex min-h-6 items-center justify-between"><h2 className="font-display text-lg">{title}</h2>{action && <button onClick={onAction} className="relative flex items-center gap-0.5 text-xs text-mauve-soft before:absolute before:-inset-3">{action}<ChevronRight size={14} /></button>}</div>
+    {children}
+  </section>
+)
+
+const Tile = ({ icon: I, label, n, onClick }) => (
+  <button onClick={onClick} className="flex min-h-16 flex-col items-center gap-1.5 text-center text-xs leading-tight">
+    <span className="relative"><I size={24} strokeWidth={1.7} className="text-mauve" />{n > 0 && <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-white">{n}</span>}</span>{label}
+  </button>
+)
 
 export default function Profile() {
   const navigate = useNavigate()
-  const { user, orders, wishlist, moments, addresses, logout, resetDemo } = useStore()
   const account = useAccount()
-  const [sheet, setSheet] = useState(null)
-  const [confirmOut, setConfirmOut] = useState(false)
-  const [confirmReset, setConfirmReset] = useState(false)
-
-  const menu = [
-    { icon: MessageCircle, label: 'Pesan ke toko', meta: unread(account, 'c') || undefined, onClick: () => navigate('/chat') },
-    { icon: CalendarHeart, label: 'Bloom Moments', meta: moments.length, onClick: () => navigate('/moments') },
-    { icon: Heart, label: 'Wishlist', meta: wishlist.length, onClick: () => navigate('/wishlist') },
-    { icon: MapPin, label: 'Alamat tersimpan', meta: addresses.length, onClick: () => navigate('/checkout/address?mode=manage') },
-    { icon: Info, label: 'Tentang prototype', onClick: () => setSheet('about') },
-  ]
+  const { user, orders, wishlist, viewed = [] } = useStore()
+  const count = (t) => orders.filter((o) => orderStatus(o) === t).length
+  const toReview = orders.filter((o) => orderStatus(o) === 'done' && !o.rating).length
+  const go = (to) => () => navigate(to)
 
   return (
     <Screen nav>
-      <div className="px-5 pb-8 pt-5">
-        <h1 className="font-display text-3xl">Profile</h1>
-        <div className="mt-4 flex items-center gap-4 rounded-3xl bg-blush p-4">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-dusty font-display text-2xl text-mauve-ink">{(user?.name || 'B').charAt(0)}</span>
-          <div className="min-w-0">
-            <p className="truncate text-lg font-bold">{account?.name || 'Tamu'}</p>
-            <p className="truncate text-sm text-mauve-soft">{account ? user.email : 'Belum masuk'}</p>
+      <div className="rounded-b-[28px] bg-berry px-5 pb-6 pt-4 text-white">
+        <div className="flex items-center justify-end gap-2 text-mauve-ink">
+          <button onClick={go('/me/settings')} aria-label="Pengaturan" className="grid h-10 w-10 place-items-center rounded-full bg-white"><Settings size={19} /></button>
+          <CartButton />
+        </div>
+        {account ? (
+          <button onClick={go('/me/edit')} className="mt-3 flex w-full items-center gap-4 text-left">
+            <Avatar account={account} className="h-16 w-16 text-2xl" />
+            <span className="min-w-0 flex-1"><span className="block truncate font-display text-lg">{account.name}</span><span className="block truncate text-xs">{account.profile?.bio || user.email}</span></span>
+            <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/20 px-3 text-xs font-medium"><Pencil size={13} /> Ubah</span>
+          </button>
+        ) : (
+          <div className="mt-3 flex items-center gap-4">
+            <Avatar className="h-16 w-16 text-2xl" />
+            <p className="flex-1 text-sm">Masuk untuk melihat pesanan dan profilmu.</p>
           </div>
-        </div>
-
-        {!account && <div className="mt-3 grid grid-cols-2 gap-3"><Button onClick={() => navigate('/login', { state: { from: '/profile' } })}>Masuk</Button><Button variant="secondary" onClick={() => navigate('/login?mode=register', { state: { from: '/profile' } })}>Daftar</Button></div>}
-        {account?.demo && <DemoButtons only="owner" className="mt-3" />}
-        <OrderShortcuts />
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-          {[['Pesanan', orders.length], ['Wishlist', wishlist.length], ['Momen', moments.length]].map(([l, v]) => (
-            <div key={l} className="rounded-2xl border border-line bg-white py-3"><p className="font-display text-xl">{v}</p><p className="text-xs text-mauve-soft">{l}</p></div>
-          ))}
-        </div>
-
-        <ul className="mt-5 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
-          {menu.map(({ icon: Icon, label, meta, onClick }) => (
-            <li key={label}>
-              <button onClick={onClick} className="flex w-full items-center gap-3 px-4 py-4 text-left hover:bg-ivory">
-                <Icon size={19} className="text-sage-dark" />
-                <span className="flex-1 text-base">{label}</span>
-                {meta !== undefined && <span className="text-sm text-mauve-soft">{meta}</span>}
-                <ChevronRight size={18} className="text-mauve-soft" />
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-5 space-y-2">
-          <Button full variant="secondary" onClick={() => setConfirmReset(true)}><RotateCcw size={16} /> Reset data demo</Button>
-          {!account && <Button full variant="ghost" onClick={() => navigate('/login?role=owner')}>Masuk sebagai pemilik toko</Button>}
-          {account && <Button full variant="ghost" onClick={() => setConfirmOut(true)}><LogOut size={16} /> Keluar</Button>}
-        </div>
-        <p className="mt-6 text-center text-xs text-mauve-soft">BLOOMÉ v1.0 · Prototype portofolio</p>
+        )}
+        {!account && <div className="mt-4 grid grid-cols-2 gap-2"><Button variant="secondary" onClick={() => navigate('/login', { state: { from: '/profile' } })}>Masuk</Button><Button variant="dark" onClick={() => navigate('/login?mode=register', { state: { from: '/profile' } })}>Daftar</Button></div>}
       </div>
 
-      <BottomSheet open={sheet === 'about'} title="Tentang prototype" onClose={() => setSheet(null)}>
-        <div className="space-y-3 pb-4 text-sm leading-relaxed text-mauve-soft">
-          <p><b className="text-mauve">BLOOMÉ</b> adalah konsep aplikasi mobile flower e-commerce untuk portofolio Business Analyst / System Analyst / UI-UX.</p>
-          <p>Seluruh produk, harga, pembayaran, notifikasi, dan status pesanan adalah <b className="text-mauve">simulasi</b>. Tidak ada transaksi, pengiriman, atau penyimpanan data di server. Data demo hanya tersimpan di browser ini (localStorage), dan password disimpan sebagai hash.</p>
-          <p>Foto berasal dari fotografer di Unsplash dan hanya gambaran produk.</p>
-        </div>
-      </BottomSheet>
-
-      <Modal open={confirmOut} title="Keluar dari akun?" onClose={() => setConfirmOut(false)}
-        actions={<><Button variant="secondary" className="flex-1" onClick={() => setConfirmOut(false)}>Batal</Button><Button variant="dark" className="flex-1" onClick={() => { logout(); navigate('/home', { replace: true }) }}>Keluar</Button></>}>
-        Keranjang dan pesananmu tersimpan, dan kembali saat kamu masuk lagi.
-      </Modal>
-      <Modal open={confirmReset} title="Reset data demo?" onClose={() => setConfirmReset(false)}
-        actions={<>
-          <Button variant="secondary" className="flex-1" onClick={() => setConfirmReset(false)}>Batal</Button>
-          <Button variant="dark" className="flex-1" onClick={() => { resetDemo(); setConfirmReset(false); navigate('/login', { replace: true }) }}>Reset</Button>
-        </>}>
-        Semua akun (termasuk pemilik), produk baru, stok, keranjang, pesanan, wishlist, momen, dan alamat demo di browser ini akan dihapus.
-      </Modal>
+      <div className="space-y-3 px-5 py-4">
+        {account?.demo && <DemoButtons only="owner" />}
+        <Card title="Pesanan Saya" action="Riwayat" onAction={go('/orders?tab=done')}>
+          <div className="grid grid-cols-4">
+            <Tile icon={Wallet} label="Belum Bayar" n={count('unpaid')} onClick={go('/orders?tab=unpaid')} />
+            <Tile icon={Package} label="Dikemas" n={count('packed')} onClick={go('/orders?tab=packed')} />
+            <Tile icon={Truck} label="Dikirim" n={count('shipped')} onClick={go('/orders?tab=shipped')} />
+            <Tile icon={Star} label="Beri Ulasan" n={toReview} onClick={go('/orders?tab=done')} />
+          </div>
+        </Card>
+        <Card title="Aktivitas">
+          <div className="grid grid-cols-4 items-start gap-y-4">
+            <Tile icon={Heart} label={`Wishlist (${wishlist.length})`} onClick={go('/wishlist')} />
+            <Tile icon={Clock} label={`Dilihat (${viewed.length})`} onClick={go('/me/viewed')} />
+            <Tile icon={Star} label="Ulasanku" onClick={go('/me/reviews')} />
+            <Tile icon={CalendarHeart} label="Momen" onClick={go('/moments')} />
+          </div>
+        </Card>
+        <Card title="Layanan">
+          <div className="grid grid-cols-4 items-start">
+            <Tile icon={TicketPercent} label="Voucher" onClick={go('/me/vouchers')} />
+            <Tile icon={MapPin} label="Alamat" onClick={go('/checkout/address?mode=manage')} />
+            <Tile icon={MessageCircle} label="Pesan toko" n={unread(account, 'c')} onClick={go('/chat')} />
+            <Tile icon={CircleHelp} label="Bantuan" onClick={go('/me/help')} />
+          </div>
+        </Card>
+        {!account && <button onClick={go('/login?role=owner')} className="flex min-h-12 w-full items-center justify-center gap-2 text-sm text-mauve-soft"><Store size={16} /> Masuk sebagai pemilik toko</button>}
+        <p className="pt-2 text-center text-xs text-mauve-soft">BLOOMÉ · Prototype portofolio</p>
+      </div>
     </Screen>
   )
 }

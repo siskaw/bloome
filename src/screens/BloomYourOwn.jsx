@@ -59,7 +59,7 @@ export function TotalFooter({ children }) {
     <div className="flex items-center gap-4">
       <div>
         <p className="text-xs text-mauve-soft">Estimasi harga</p>
-        <p className="text-lg font-bold tabular-nums">{rupiah(total)}</p>
+        <p className="text-sm font-bold tabular-nums">{rupiah(total)}</p>
       </div>
       <div className="flex-1">{children}</div>
     </div>
