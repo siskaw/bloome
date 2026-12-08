@@ -118,7 +118,7 @@ export function SettingsPage() {
         </Group>
         <Group title="Bantuan">
           <Row label="Pusat bantuan" onClick={go('/me/help')} />
-          <Row label="Tentang prototype" onClick={() => setAsk('about')} />
+          <Row label="Tentang BLOOMÉ" onClick={() => setAsk('about')} />
         </Group>
         <Group title="Data">
           <Row label="Reset data demo" onClick={() => setAsk('reset')} />
@@ -126,8 +126,8 @@ export function SettingsPage() {
         </Group>
         {account && <Button full variant="secondary" onClick={() => setAsk('out')}>Keluar</Button>}
       </div>
-      <BottomSheet open={ask === 'about'} title="Tentang prototype" onClose={() => setAsk('')}>
-        <div className="space-y-3 pb-4 text-sm text-mauve-soft"><p><b className="text-mauve">BLOOMÉ</b> adalah konsep e-commerce satu toko bunga untuk portofolio System Analyst / Business Analyst.</p><p>Produk, harga, pembayaran, kurir, dan status pesanan adalah <b className="text-mauve">simulasi</b>. Tidak ada transaksi nyata. Data hanya ada di browser ini, dan password disimpan sebagai hash.</p><p>Foto berasal dari Unsplash dan hanya gambaran produk.</p></div>
+      <BottomSheet open={ask === 'about'} title="Tentang BLOOMÉ" onClose={() => setAsk('')}>
+        <div className="space-y-3 pb-4 text-sm text-mauve-soft"><p><b className="text-mauve">BLOOMÉ</b> adalah aplikasi toko bunga online by siskawnr ♥</p><p>Produk, harga, pembayaran, kurir, dan status pesanan adalah <b className="text-mauve">simulasi</b>. Tidak ada transaksi nyata. Data hanya ada di browser ini, dan password disimpan sebagai hash.</p><p>Foto berasal dari Unsplash dan hanya gambaran produk.</p></div>
       </BottomSheet>
       <Modal open={ask === 'out'} title="Keluar dari akun?" onClose={() => setAsk('')} actions={<><Button variant="secondary" className="flex-1" onClick={() => setAsk('')}>Batal</Button><Button className="flex-1" onClick={() => { logout(); setTimeout(() => navigate('/home', { replace: true })) }}>Keluar</Button></>}>Keranjang dan pesananmu kembali saat kamu masuk lagi.</Modal>
       <Modal open={ask === 'reset'} title="Reset data demo?" onClose={() => setAsk('')} actions={<><Button variant="secondary" className="flex-1" onClick={() => setAsk('')}>Batal</Button><Button className="flex-1" onClick={() => { resetDemo(); setTimeout(() => navigate('/login', { replace: true })) }}>Reset</Button></>}>Semua akun (termasuk pemilik), produk baru, stok, keranjang, dan pesanan di browser ini akan dihapus.</Modal>
@@ -273,7 +273,7 @@ const FAQ = [
   ['Bagaimana tahu hasil custom bouquet?', 'Florist mengirim foto hasilnya. Setujui atau minta revisi satu kali. Tanpa jawaban 30 menit dianggap setuju.'],
   ['Bisa memilih kurir?', 'Bisa, di halaman checkout. Ongkirnya langsung masuk ke total.'],
   ['Bagaimana penerima melihat kartu QR?', 'Penerima memindai QR atau membuka link, tanpa perlu akun. Siapa pun yang punya link bisa membacanya.'],
-  ['Apakah pembayarannya asli?', 'Tidak. Ini prototype portofolio, jadi jangan transfer uang sungguhan.'],
+  ['Apakah pembayarannya asli?', 'Tidak. Pembayaran di BLOOMÉ masih simulasi, jadi jangan transfer uang sungguhan.'],
 ]
 export function HelpPage() {
   const navigate = useNavigate()

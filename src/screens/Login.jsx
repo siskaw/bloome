@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, Eye, EyeOff, ShoppingBag, Sparkles, Store, X } from 'lucide-react'
+import { CalendarHeart, ChevronLeft, ClipboardList, Eye, EyeOff, MessageCircle, ShoppingBag, Sparkles, Store, X } from 'lucide-react'
+import { CartButton, Header, Screen } from '../components/layout'
 import { Button } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
 import { Logo } from './Intro'
@@ -20,7 +21,33 @@ export function RequireAuth({ children }) {
   const { pathname, search } = useLocation()
   const owner = useOwner()
   if (owner) return <Navigate to="/owner" replace />
-  return account ? children : <Navigate to="/login" replace state={{ from: pathname + search }} />
+  if (account) return children
+  const gate = GATES.find((g) => pathname.startsWith(g.path))
+  return gate ? <GuestGate {...gate} from={pathname + search} /> : <Navigate to="/login" replace state={{ from: pathname + search }} />
+}
+
+// Halaman yang tamu buka dari menu: tampil rapi di dalam aplikasi, bukan dilempar ke form masuk.
+const GATES = [
+  { path: '/orders', title: 'Pesanan Saya', icon: ClipboardList, nav: true, text: 'Masuk untuk melihat status pesanan, membayar, dan melacak pengiriman.' },
+  { path: '/chat', title: 'Pesan', icon: MessageCircle, text: 'Masuk untuk bertanya langsung ke toko tentang produk atau pesananmu.' },
+  { path: '/moments', title: 'Bloom Moments', icon: CalendarHeart, text: 'Masuk untuk menyimpan tanggal spesial dan mendapat pengingat sebelum harinya.' },
+]
+
+function GuestGate({ title, icon: Icon, text, nav, from }) {
+  const navigate = useNavigate()
+  return (
+    <Screen nav={nav} header={<Header title={title} back={!nav} right={nav ? <CartButton /> : undefined} />}>
+      <div className="flex min-h-full flex-col items-center justify-center px-8 pb-10 text-center animate-fade-up">
+        <div className="mb-5 grid h-24 w-24 place-items-center rounded-full bg-blush"><Icon size={36} className="text-berry" strokeWidth={1.5} /></div>
+        <h2 className="font-display text-lg">Kamu belum masuk</h2>
+        <p className="mt-2 text-sm leading-relaxed text-mauve-soft">{text}</p>
+        <div className="mt-6 grid w-full max-w-[260px] grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={() => navigate('/login?mode=register', { state: { from } })}>Daftar</Button>
+          <Button onClick={() => navigate('/login', { state: { from } })}>Masuk</Button>
+        </div>
+      </div>
+    </Screen>
+  )
 }
 
 export function RequireOwner({ children }) {

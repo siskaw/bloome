@@ -89,7 +89,7 @@ export default function App() {
               <Route path="/me/vouchers" element={<VoucherList />} />
               <Route path="/me/help" element={<HelpPage />} />
               <Route path="/budget" element={<Budget />} />
-              <Route path="/wishlist" element={<RequireAuth><Wishlist /></RequireAuth>} />
+              <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
               <Route path="/checkout/address" element={<RequireAuth><AddressPage /></RequireAuth>} />

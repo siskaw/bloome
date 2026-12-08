@@ -99,7 +99,7 @@ export default function Checkout() {
             <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{rupiah(t.total)}</dd></div>
           </dl>
         </section>
-        <p className="px-1 text-xs text-mauve-soft">Prototype. Pembayaran belum diproses sungguhan.</p>
+        <p className="px-1 text-xs text-mauve-soft">Simulasi. Pembayaran belum diproses sungguhan.</p>
       </div>
     </Screen>
   )

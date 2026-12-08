@@ -83,7 +83,7 @@ export default function Profile() {
           </div>
         </Card>
         {!account && <button onClick={go('/login?role=owner')} className="flex min-h-12 w-full items-center justify-center gap-2 text-sm text-mauve-soft"><Store size={16} /> Masuk sebagai pemilik toko</button>}
-        <p className="pt-2 text-center text-xs text-mauve-soft">BLOOMÉ · Prototype portofolio</p>
+        <p className="flex items-center justify-center gap-1 pt-2 text-xs text-mauve-soft">BLOOMÉ · by siskawnr <Heart size={12} className="fill-berry text-berry" aria-label="love" /></p>
       </div>
     </Screen>
   )

@@ -50,7 +50,7 @@ export function CartButton({ chat = true }) {
   const navigate = useNavigate()
   return (
     <div className="flex shrink-0 gap-2">
-      {chat && <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-10 w-10 place-items-center rounded-full bg-white transition active:scale-[.97]">
+      {chat && account && <button onClick={() => navigate('/chat')} aria-label={chats ? `Pesan ke toko, ${chats} baru` : 'Pesan ke toko'} className="relative grid h-10 w-10 place-items-center rounded-full bg-white transition active:scale-[.97]">
         <span className="relative"><MessageCircle size={19} />{chats > 0 && <Badge n={chats} />}</span>
       </button>}
       <CartIcon />

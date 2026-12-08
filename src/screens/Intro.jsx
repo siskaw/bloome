@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ItemArt from '../components/ItemArt'
+import { Heart } from 'lucide-react'
 import { Button } from '../components/ui'
 import { useStore } from '../store'
 import { PRODUCT_BY_ID } from '../data/catalog'
@@ -34,6 +35,7 @@ export function Splash() {
           <button onClick={() => navigate('/home')} className="mx-auto h-11 px-3 text-sm text-white/85 underline-offset-4 hover:underline">Lihat-lihat dulu</button>
         </div>
       )}
+      <p className="mt-2 flex items-center justify-center gap-1 text-xs text-white/70">by siskawnr <Heart size={11} className="fill-white/80 text-white/80" aria-label="love" /></p>
     </div>
   )
 }

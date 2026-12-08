@@ -91,7 +91,7 @@ function Reveal({ gift }) {
               <div className="mt-3 grid grid-cols-2 gap-3">{kinds.map((t) => <button key={t} aria-pressed={pick === t} onClick={() => setPick(pick === t ? null : t)} className="overflow-hidden rounded-3xl bg-white text-left"><FlowerPhoto typeId={t} colorId={gift.blooms.find((b) => b.type === t).color} width={300} className="h-28 w-full" /><span className="block min-h-[72px] p-3 text-sm"><b>{FLOWER_BY_ID[t].name}</b><br />{pick === t ? FLOWER_BY_ID[t].meaning : 'Apa artinya?'}</span></button>)}</div>
             </section>
           )}
-          <p className="text-center text-sm text-mauve-soft">Dirangkai di <Link to="/home" className="font-medium underline underline-offset-4">BLOOMÉ</Link> (demo portofolio)</p>
+          <p className="text-center text-sm text-mauve-soft">Dirangkai di <Link to="/home" className="font-medium underline underline-offset-4">BLOOMÉ</Link></p>
         </div>
       )}
     </div>
