@@ -39,11 +39,25 @@ function RoleGuard({ children }) {
   return owner && !pathname.startsWith('/owner') && !pathname.startsWith('/card/') ? <Navigate to="/owner" replace /> : children
 }
 
+// Bingkai HP hanya tampil di layar lebar (laptop/tablet). Di HP asli aplikasi memenuhi layar.
+function StatusBar() {
+  return (
+    <div className="hidden h-8 shrink-0 items-center justify-between bg-ivory px-7 pt-1 text-xs font-bold text-mauve sm:flex" aria-hidden="true">
+      <span>9:41</span>
+      <span className="flex items-center gap-1.5">
+        <span className="flex items-end gap-0.5">{[4, 6, 8, 10].map((h) => <span key={h} className="w-[3px] rounded-sm bg-mauve" style={{ height: h }} />)}</span>
+        <span className="h-2.5 w-5 rounded-[3px] border border-mauve p-px"><span className="block h-full w-3/4 rounded-[1px] bg-mauve" /></span>
+      </span>
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <HashRouter>
-      <div className="flex min-h-dvh justify-center">
-        <div className="relative flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-ivory sm:shadow-[0_0_40px_rgba(91,69,75,0.12)]">
+      <div className="flex min-h-dvh items-center justify-center sm:p-6">
+        <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-ivory sm:h-[852px] sm:max-h-[calc(100dvh-48px)] sm:w-[393px] sm:rounded-[48px] sm:border-[10px] sm:border-mauve-ink sm:shadow-[0_30px_80px_rgba(91,69,75,0.25)]">
+          <StatusBar />
           <div className="relative min-h-0 flex-1">
             <RoleGuard><Routes>
               <Route path="/" element={<Splash />} />
