@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ItemArt from '../components/ItemArt'
-import DemoButtons from '../components/DemoButtons'
 import { Button } from '../components/ui'
 import { useStore } from '../store'
 import { PRODUCT_BY_ID } from '../data/catalog'
@@ -63,7 +62,6 @@ export function Onboarding() {
         <Button full onClick={() => (i < slides.length - 1 ? setI(i + 1) : finish())}>
           {i < slides.length - 1 ? 'Lanjut' : 'Mulai'}
         </Button>
-        <DemoButtons className="mt-3" />
       </div>
     </div>
   )

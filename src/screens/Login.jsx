@@ -47,7 +47,7 @@ export default function Login() {
   const isOwner = useOwner()
   const [role, setRole] = useState(params.get('role') === 'owner' ? 'owner' : 'customer')
   const hasOwner = useStore((s) => Object.values(s.accounts).some((a) => a.role === 'owner' && !a.demo))
-  const canRegister = role === 'customer' || !hasOwner
+  const [demo, setDemo] = useState(false)
   const [mode, setMode] = useState(params.get('mode') === 'register' ? 'register' : 'login')
   const [form, setForm] = useState({ name: '', email: '', password: '', again: '', code: '' })
   const [errors, setErrors] = useState({})
@@ -65,7 +65,7 @@ export default function Login() {
     const email = normalizeEmail(form.email)
     const accounts = useStore.getState().accounts
     const any = Object.hasOwn(accounts, email) ? accounts[email] : null
-    const found = any && !any.demo && (any.role || 'customer') === role ? any : null
+    const found = any && !any.demo ? any : null
     const er = {}
     if (mode !== 'reset') er.email = emailError(email)
     if (mode === 'register') {
@@ -98,7 +98,7 @@ export default function Login() {
     const salt = newSalt()
     const hash = await hashPassword(form.password, salt)
     if (mode === 'register') {
-      registerAccount(email, { name: form.name.trim(), salt, hash, role })
+      registerAccount(email, { name: form.name.trim(), salt, hash, role: role === 'owner' && !hasOwner ? 'owner' : 'customer' })
       return showToast('Akun berhasil dibuat')
     }
     setPassword(email, { salt, hash })
@@ -119,11 +119,7 @@ export default function Login() {
     <div className="scroll-area flex h-full flex-col overflow-y-auto bg-ivory px-6 pb-8 pt-4">
       <div className="flex items-center justify-between"><Logo className="text-2xl" /><button onClick={() => navigate('/home', { replace: true })} aria-label="Tutup" className="-mr-2 grid h-11 w-11 place-items-center rounded-full hover:bg-blush"><X size={22} /></button></div>
       <h1 className="mt-6 font-display text-3xl">{title}</h1>
-      {mode !== 'reset' && (
-        <div className="mt-5 grid grid-cols-2 rounded-full bg-blush p-1" role="tablist" aria-label="Masuk sebagai">
-          {[['customer', 'Pelanggan'], ['owner', 'Pemilik toko']].map(([r, l]) => <button key={r} role="tab" aria-selected={role === r} onClick={() => { setRole(r); setFails(0); go('login') }} className={`h-11 rounded-full text-sm font-medium ${role === r ? 'bg-white' : ''}`}>{l}</button>)}
-        </div>
-      )}
+      {mode === 'register' && role === 'owner' && !hasOwner && <p className="mt-2 text-sm text-mauve-soft">Akun pemilik toko. Toko ini hanya punya satu akun pemilik.</p>}
       {mode === 'login' && from !== '/home' && <p className="mt-4 text-sm text-mauve-soft">Masuk dulu untuk melanjutkan.</p>}
       {mode === 'reset' && <p className="mt-3 rounded-2xl bg-sage-soft p-4 text-sm">Email simulasi. Kode kamu: <b className="tabular-nums">{code}</b></p>}
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
@@ -136,12 +132,19 @@ export default function Login() {
         {errors.form && <p role="alert" className="rounded-2xl bg-blush p-3 text-sm text-[#8F2439]">{errors.form}</p>}
         <Button full type="submit" disabled={busy}>{busy ? 'Memproses…' : action}</Button>
       </form>
-      {(mode !== 'login' || canRegister) && <p className="mt-3 text-center text-sm text-mauve-soft">
+      <p className="mt-3 text-center text-sm text-mauve-soft">
         {mode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'}
         <button onClick={() => go(mode === 'login' ? 'register' : 'login')} className="h-11 px-1.5 text-sm font-medium text-berry">{mode === 'login' ? 'Daftar' : 'Masuk'}</button>
-      </p>}
-      {mode === 'register' && role === 'owner' && <p className="mb-2 text-center text-sm">Toko ini hanya punya satu akun pemilik.</p>}
-      {mode === 'login' && <section className="mt-3 border-t border-line pt-5"><p className="mb-3 text-center text-sm text-mauve-soft">Cuma mau lihat-lihat? Tidak perlu daftar.</p><DemoButtons /></section>}
+      </p>
+      {mode === 'register' && !hasOwner && <button onClick={() => setRole(role === 'owner' ? 'customer' : 'owner')} className="mx-auto mb-2 block h-11 px-2 text-sm font-medium text-berry">{role === 'owner' ? 'Daftar sebagai pelanggan' : 'Daftarkan toko (pemilik)'}</button>}
+      {mode === 'login' && (
+        <section className="mt-3 border-t border-line pt-5">
+          <p className="mb-3 text-center text-sm text-mauve-soft">Cuma mau lihat-lihat? Tidak perlu daftar.</p>
+          {demo
+            ? <><p className="mb-2 text-center text-sm font-medium">Masuk sebagai</p><DemoButtons /></>
+            : <Button variant="secondary" full onClick={() => setDemo(true)}>Coba akun demo</Button>}
+        </section>
+      )}
       {mode === 'register' && <p className="text-center text-xs text-mauve-soft">Akun hanya tersimpan di browser ini. Jangan pakai password akun aslimu.</p>}
     </div>
   )
