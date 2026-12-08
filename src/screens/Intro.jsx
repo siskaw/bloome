@@ -20,7 +20,7 @@ export function Splash() {
     return () => clearTimeout(t)
   }, [navigate, signedIn])
   return (
-    <div className="flex h-full flex-col bg-berry px-8 pb-8 text-white">
+    <div className="flex h-full flex-col bg-berry px-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-white">
       <div className="flex flex-1 flex-col items-center justify-center">
         <div className="animate-pop">
           <ItemArt item={PRODUCT_BY_ID['blush-whisper']} className="h-56 w-44" round="rounded-t-full rounded-b-3xl" />
