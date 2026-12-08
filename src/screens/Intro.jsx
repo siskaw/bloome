@@ -9,21 +9,31 @@ export function Logo({ className = 'text-4xl' }) {
   return <span className={`font-display tracking-wide text-mauve ${className}`}>BLOOMÉ</span>
 }
 
+// Layar pembuka. Pengguna yang belum masuk memilih sendiri: Masuk, Daftar, atau lihat-lihat dulu.
 export function Splash() {
   const navigate = useNavigate()
   const signedIn = useStore((s) => !!s.user)
-  // Seperti aplikasi belanja pada umumnya: belum masuk → langsung ke halaman Masuk / Daftar.
   useEffect(() => {
-    const t = setTimeout(() => navigate(signedIn ? '/home' : '/login', { replace: true }), 1700)
+    if (!signedIn) return
+    const t = setTimeout(() => navigate('/home', { replace: true }), 1500)
     return () => clearTimeout(t)
   }, [navigate, signedIn])
   return (
-    <div className="flex h-full flex-col items-center justify-center bg-berry text-white">
-      <div className="animate-pop">
-        <ItemArt item={PRODUCT_BY_ID['blush-whisper']} className="h-56 w-44" round="rounded-t-full rounded-b-3xl" />
+    <div className="flex h-full flex-col bg-berry px-8 pb-8 text-white">
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <div className="animate-pop">
+          <ItemArt item={PRODUCT_BY_ID['blush-whisper']} className="h-56 w-44" round="rounded-t-full rounded-b-3xl" />
+        </div>
+        <span className="mt-5 animate-fade-up font-display text-5xl">BLOOMÉ</span>
+        <p className="mt-2 animate-fade-up font-display italic [animation-delay:200ms]">Make Every Moment Bloom.</p>
       </div>
-      <span className="mt-4 animate-fade-up font-display text-5xl ">BLOOMÉ</span>
-      <p className="mt-2 font-display italic text-white animate-fade-up [animation-delay:200ms]">Make Every Moment Bloom.</p>
+      {!signedIn && (
+        <div className="grid animate-fade-up gap-3 [animation-delay:350ms]">
+          <button onClick={() => navigate('/login')} className="h-12 rounded-full bg-white text-sm font-semibold text-berry transition hover:bg-ivory">Masuk</button>
+          <button onClick={() => navigate('/login?mode=register')} className="h-12 rounded-full border border-white/70 text-sm font-semibold text-white transition hover:bg-white/10">Daftar</button>
+          <button onClick={() => navigate('/home')} className="mx-auto h-11 px-3 text-sm text-white/85 underline-offset-4 hover:underline">Lihat-lihat dulu</button>
+        </div>
+      )}
     </div>
   )
 }
