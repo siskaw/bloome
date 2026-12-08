@@ -23,7 +23,7 @@ export function Splash() {
     <div className="flex h-full flex-col bg-berry px-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-white">
       <div className="flex flex-1 flex-col items-center justify-center">
         <div className="animate-pop">
-          <ItemArt item={PRODUCT_BY_ID['blush-whisper']} className="h-56 w-44" round="rounded-t-full rounded-b-3xl" />
+          <ItemArt item={PRODUCT_BY_ID['blush-whisper']} className="aspect-[11/14] h-[min(14rem,30dvh)] w-auto" round="rounded-t-full rounded-b-3xl" />
         </div>
         <span className="mt-5 animate-fade-up font-display text-5xl">BLOOMÉ</span>
         <p className="mt-2 animate-fade-up font-display italic [animation-delay:200ms]">Make Every Moment Bloom.</p>
@@ -61,12 +61,12 @@ export function Onboarding() {
       <div className="flex justify-end p-4">
         <button onClick={finish} className="h-10 rounded-full px-4 text-sm font-medium text-mauve-soft hover:bg-blush">Lewati</button>
       </div>
-      <div key={i} className="flex flex-1 flex-col items-center px-8 animate-fade-up">
-        <ItemArt key={p.id} item={p} className="h-64 w-52" round="rounded-t-full rounded-b-[36px]" />
+      <div key={i} className="scroll-area flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-8 animate-fade-up">
+        <ItemArt key={p.id} item={p} className="aspect-[13/16] h-[min(16rem,34dvh)] w-auto shrink-0" round="rounded-t-full rounded-b-[36px]" />
         <h1 className="mt-6 text-center font-display text-3xl leading-tight">{s.title}</h1>
         <p className="mt-3 text-center text-base leading-relaxed text-mauve-soft">{s.desc}</p>
       </div>
-      <div className="px-6 pb-5">
+      <div className="shrink-0 px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="mb-6 flex justify-center gap-2" aria-label={`Slide ${i + 1} dari ${slides.length}`}>
           {slides.map((_, j) => (
             <span key={j} className={`h-2 rounded-full transition-all ${j === i ? 'w-7 bg-berry' : 'w-2 bg-dusty'}`} />

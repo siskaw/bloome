@@ -96,7 +96,7 @@ export function Modal({ open, title, children, onClose, actions }) {
   if (!open) return null
   return (
     <div className="absolute inset-0 z-50 grid place-items-center bg-mauve-ink/40 p-6" onClick={onClose}>
-      <div role="dialog" aria-modal="true" className="w-full rounded-3xl bg-white p-6 animate-pop" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="scroll-area max-h-full w-full overflow-y-auto rounded-3xl bg-white p-6 animate-pop" onClick={(e) => e.stopPropagation()}>
         <h3 className="font-display text-xl">{title}</h3>
         <div className="mt-2 text-sm leading-relaxed text-mauve-soft">{children}</div>
         <div className="mt-6 flex gap-3">{actions}</div>
@@ -117,7 +117,7 @@ export function BottomSheet({ open, title, onClose, children, footer }) {
           </button>
         </div>
         <div className="scroll-area flex-1 overflow-y-auto px-5 pb-4">{children}</div>
-        {footer && <div className="border-t border-line bg-white px-5 py-4">{footer}</div>}
+        {footer && <div className="border-t border-line bg-white px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </div>
   )

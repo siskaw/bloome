@@ -9,7 +9,7 @@ export function Screen({ header, footer, children, nav, className = '' }) {
     <div className="flex h-full flex-col bg-ivory">
       {header}
       <main className={`scroll-area flex-1 overflow-y-auto overflow-x-hidden ${className}`}>{children}</main>
-      {footer && <div className="border-t border-line bg-white/95 px-5 py-3 backdrop-blur">{footer}</div>}
+      {footer && <div className="border-t border-line bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">{footer}</div>}
       {nav && <BottomNav />}
     </div>
   )

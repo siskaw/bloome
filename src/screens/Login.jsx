@@ -170,15 +170,15 @@ export default function Login() {
         <button onClick={() => navigate('/home', { replace: true })} aria-label="Tutup" className="grid h-11 w-11 place-items-center rounded-full hover:bg-blush"><X size={22} /></button>
       </div>
       <div className="scroll-area flex min-h-0 flex-1 flex-col overflow-y-auto px-8">
-        <div className="my-auto py-6">
+        <div className="my-auto py-6 [@media(max-height:680px)]:py-3">
           <div className="text-center">
-            <Logo className="text-[40px] leading-none" />
+            <Logo className="text-[40px] leading-none [@media(max-height:680px)]:text-[32px]" />
             <p className="mt-2 font-display text-sm italic text-mauve-soft">Make Every Moment Bloom.</p>
           </div>
-          <h1 className={mode === 'login' ? 'sr-only' : 'mt-7 text-center font-display text-lg'}>{title}</h1>
-          {intro && <p className={`${mode === 'login' ? 'mt-7' : 'mt-1.5'} text-center text-sm leading-relaxed text-mauve-soft`}>{intro}</p>}
+          <h1 className={mode === 'login' ? 'sr-only' : 'mt-7 text-center font-display text-lg [@media(max-height:680px)]:mt-4'}>{title}</h1>
+          {intro && <p className={`${mode === 'login' ? 'mt-7 [@media(max-height:680px)]:mt-4' : 'mt-1.5'} text-center text-sm leading-relaxed text-mauve-soft`}>{intro}</p>}
           {mode === 'reset' && <p className="mt-4 rounded-xl bg-sage-soft p-3 text-center text-sm">Email simulasi. Kode kamu: <b className="tabular-nums">{code}</b></p>}
-          <form onSubmit={submit} className="mt-6 space-y-2.5" noValidate>
+          <form onSubmit={submit} className="mt-6 space-y-2.5 [@media(max-height:680px)]:mt-4" noValidate>
             {mode === 'register' && <Box label="Nama lengkap" error={errors.name}><input className={boxCls} placeholder="Nama lengkap" value={form.name} onChange={set('name')} maxLength={30} autoComplete="name" /></Box>}
             {mode !== 'reset' && <Box label="Email" error={errors.email}><input className={boxCls} type="email" placeholder="Email" value={form.email} onChange={set('email')} autoComplete="username" /></Box>}
             {mode === 'reset' && <Box label="Kode 6 angka" error={errors.code}><input className={boxCls} inputMode="numeric" maxLength={6} placeholder="Kode 6 angka" value={form.code} onChange={set('code')} autoComplete="one-time-code" /></Box>}
@@ -187,10 +187,10 @@ export default function Login() {
             {errors.form && <p role="alert" className="rounded-xl bg-blush p-3 text-center text-sm text-[#8F2439]">{errors.form}</p>}
             <div className="pt-2"><Button full type="submit" disabled={busy}>{busy ? 'Memproses…' : action}</Button></div>
           </form>
-          {mode === 'login' && <button onClick={() => go('forgot')} className="mx-auto mt-2 block h-11 px-2 text-sm font-medium text-berry">Lupa password?</button>}
+          {mode === 'login' && <button onClick={() => go('forgot')} className="mx-auto mt-2 block h-11 px-2 text-sm font-medium text-berry [@media(max-height:680px)]:mt-0">Lupa password?</button>}
           {mode === 'register' && <p className="mt-4 text-center text-xs leading-relaxed text-mauve-soft">Akun hanya tersimpan di browser ini. Jangan pakai password akun aslimu.</p>}
           {(mode === 'login' || (mode === 'register' && !hasOwner)) && (
-            <div className="mt-4 flex items-center gap-4 text-xs font-medium uppercase tracking-widest text-mauve-soft"><span className="h-px flex-1 bg-line" />atau<span className="h-px flex-1 bg-line" /></div>
+            <div className="mt-4 flex items-center gap-4 [@media(max-height:680px)]:mt-1 text-xs font-medium uppercase tracking-widest text-mauve-soft"><span className="h-px flex-1 bg-line" />atau<span className="h-px flex-1 bg-line" /></div>
           )}
           {mode === 'login' && (demo
             ? <div className="mt-4"><p className="mb-2.5 text-center text-sm text-mauve-soft">Masuk ke akun demo sebagai</p><DemoButtons /></div>
@@ -199,7 +199,7 @@ export default function Login() {
         </div>
       </div>
       {(mode === 'login' || mode === 'register') && (
-        <p className="shrink-0 border-t border-line py-3 text-center text-sm text-mauve-soft">
+        <p className="shrink-0 border-t border-line pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-sm text-mauve-soft">
           {mode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'}
           <button onClick={() => go(mode === 'login' ? 'register' : 'login')} className="h-11 px-1.5 text-sm font-semibold text-berry">{mode === 'login' ? 'Daftar' : 'Masuk'}</button>
         </p>
