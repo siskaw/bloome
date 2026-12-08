@@ -11,7 +11,7 @@ export default function DemoButtons({ only, className = '' }) {
     setTimeout(() => navigate(role === 'owner' ? '/owner' : '/home', { replace: true }))
   }
   return (
-    <div className={`grid gap-2 ${className}`}>
+    <div className={`grid gap-2 ${only ? '' : 'grid-cols-2'} ${className}`}>
       {[['customer', 'Pelanggan', ShoppingBag], ['owner', 'Pemilik toko', Store]].filter(([r]) => !only || r === only).map(([r, l, I]) => (
         <Button key={r} variant="secondary" full onClick={() => enter(r)}><I size={18} className="shrink-0 text-berry" />{only ? `Pindah: lihat sebagai ${l.toLowerCase()}` : l}</Button>
       ))}

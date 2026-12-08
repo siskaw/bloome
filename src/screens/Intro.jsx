@@ -11,11 +11,12 @@ export function Logo({ className = 'text-4xl' }) {
 
 export function Splash() {
   const navigate = useNavigate()
-  const onboarded = useStore((s) => s.onboarded)
+  const signedIn = useStore((s) => !!s.user)
+  // Seperti aplikasi belanja pada umumnya: belum masuk → langsung ke halaman Masuk / Daftar.
   useEffect(() => {
-    const t = setTimeout(() => navigate(onboarded ? '/home' : '/onboarding', { replace: true }), 1700)
+    const t = setTimeout(() => navigate(signedIn ? '/home' : '/login', { replace: true }), 1700)
     return () => clearTimeout(t)
-  }, [navigate, onboarded])
+  }, [navigate, signedIn])
   return (
     <div className="flex h-full flex-col items-center justify-center bg-berry text-white">
       <div className="animate-pop">

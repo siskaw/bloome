@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { Eye, EyeOff, X } from 'lucide-react'
-import { Button, Field, inputCls } from '../components/ui'
+import { ChevronLeft, Eye, EyeOff, ShoppingBag, Sparkles, Store, X } from 'lucide-react'
+import { Button } from '../components/ui'
 import DemoButtons from '../components/DemoButtons'
 import { Logo } from './Intro'
 import { useAccount, useOwner, useStore } from '../store'
@@ -27,15 +27,28 @@ export function RequireOwner({ children }) {
   return useOwner() ? children : <Navigate to="/login?role=owner" replace />
 }
 
+const boxCls = 'w-full h-12 rounded-xl border border-line bg-white px-4 text-sm text-mauve placeholder:text-mauve-soft/70 focus:border-dusty focus:outline-none focus:ring-2 focus:ring-blush'
+
+// Kolom ringkas ala aplikasi: label jadi placeholder, tetap terbaca pembaca layar.
+function Box({ label, error, hint, children }) {
+  return (
+    <label className="block" data-error={!!error}>
+      <span className="sr-only">{label}</span>
+      {children}
+      {error ? <span className="mt-1 block px-1 text-xs text-[#B03A4E]">{error}</span> : hint && <span className="mt-1 block px-1 text-xs text-mauve-soft">{hint}</span>}
+    </label>
+  )
+}
+
 function Password({ label, error, hint, value, onChange, autoComplete }) {
   const [show, setShow] = useState(false)
   return (
-    <Field label={label} error={error} hint={hint}>
+    <Box label={label} error={error} hint={hint}>
       <span className="relative block">
-        <input className={`${inputCls} pr-12`} type={show ? 'text' : 'password'} value={value} onChange={onChange} autoComplete={autoComplete} />
-        <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'} className="absolute right-1 top-0.5 grid h-11 w-11 place-items-center">{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+        <input className={`${boxCls} pr-12`} type={show ? 'text' : 'password'} placeholder={label} value={value} onChange={onChange} autoComplete={autoComplete} />
+        {value && <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'} className="absolute right-0.5 top-0.5 grid h-11 w-11 place-items-center text-mauve-soft">{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>}
       </span>
-    </Field>
+    </Box>
   )
 }
 
@@ -115,37 +128,55 @@ export default function Login() {
   }
 
   const [title, action] = COPY[mode]
+  const intro = {
+    login: from !== '/home' ? 'Masuk dulu untuk melanjutkan.' : '',
+    register: role === 'owner' ? 'Daftarkan tokomu. Toko ini hanya punya satu akun pemilik.' : 'Daftar untuk merangkai dan mengirim bunga ke orang tersayang.',
+    forgot: 'Masukkan email akunmu. Kami kirim kode untuk membuat password baru.',
+    reset: '',
+  }[mode]
   return (
-    <div className="scroll-area flex h-full flex-col overflow-y-auto bg-ivory px-6 pb-8 pt-4">
-      <div className="flex items-center justify-between"><Logo className="text-2xl" /><button onClick={() => navigate('/home', { replace: true })} aria-label="Tutup" className="-mr-2 grid h-11 w-11 place-items-center rounded-full hover:bg-blush"><X size={22} /></button></div>
-      <h1 className="mt-6 font-display text-3xl">{title}</h1>
-      {mode === 'register' && role === 'owner' && !hasOwner && <p className="mt-2 text-sm text-mauve-soft">Akun pemilik toko. Toko ini hanya punya satu akun pemilik.</p>}
-      {mode === 'login' && from !== '/home' && <p className="mt-4 text-sm text-mauve-soft">Masuk dulu untuk melanjutkan.</p>}
-      {mode === 'reset' && <p className="mt-3 rounded-2xl bg-sage-soft p-4 text-sm">Email simulasi. Kode kamu: <b className="tabular-nums">{code}</b></p>}
-      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-        {mode === 'register' && <Field label="Nama" error={errors.name}><input className={inputCls} value={form.name} onChange={set('name')} maxLength={30} autoComplete="name" /></Field>}
-        {mode !== 'reset' && <Field label="Email" error={errors.email}><input className={inputCls} type="email" value={form.email} onChange={set('email')} placeholder="nama@contoh.com" autoComplete="username" /></Field>}
-        {mode === 'reset' && <Field label="Kode" error={errors.code}><input className={inputCls} inputMode="numeric" maxLength={6} value={form.code} onChange={set('code')} autoComplete="one-time-code" /></Field>}
-        {mode !== 'forgot' && <Password label="Password" error={errors.password} hint={mode === 'login' ? undefined : 'Minimal 8 karakter, ada huruf dan angka'} value={form.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />}
-        {(mode === 'register' || mode === 'reset') && <Password label="Ulangi password" error={errors.again} value={form.again} onChange={set('again')} autoComplete="new-password" />}
-        {mode === 'login' && <div className="!-mt-0.5 flex justify-end"><button type="button" onClick={() => go('forgot')} className="-mr-1 h-11 px-1 text-sm font-medium text-berry">Lupa password?</button></div>}
-        {errors.form && <p role="alert" className="rounded-2xl bg-blush p-3 text-sm text-[#8F2439]">{errors.form}</p>}
-        <Button full type="submit" disabled={busy}>{busy ? 'Memproses…' : action}</Button>
-      </form>
-      <p className="mt-3 text-center text-sm text-mauve-soft">
-        {mode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'}
-        <button onClick={() => go(mode === 'login' ? 'register' : 'login')} className="h-11 px-1.5 text-sm font-medium text-berry">{mode === 'login' ? 'Daftar' : 'Masuk'}</button>
-      </p>
-      {mode === 'register' && !hasOwner && <button onClick={() => setRole(role === 'owner' ? 'customer' : 'owner')} className="mx-auto mb-2 block h-11 px-2 text-sm font-medium text-berry">{role === 'owner' ? 'Daftar sebagai pelanggan' : 'Daftarkan toko (pemilik)'}</button>}
-      {mode === 'login' && (
-        <section className="mt-3 border-t border-line pt-5">
-          <p className="mb-3 text-center text-sm text-mauve-soft">Cuma mau lihat-lihat? Tidak perlu daftar.</p>
-          {demo
-            ? <><p className="mb-2 text-center text-sm font-medium">Masuk sebagai</p><DemoButtons /></>
-            : <Button variant="secondary" full onClick={() => setDemo(true)}>Coba akun demo</Button>}
-        </section>
+    <div className="flex h-full flex-col bg-ivory">
+      <div className="flex shrink-0 justify-between px-3 pt-2">
+        {mode === 'forgot' || mode === 'reset'
+          ? <button onClick={() => go('login')} aria-label="Kembali" className="grid h-11 w-11 place-items-center rounded-full hover:bg-blush"><ChevronLeft size={22} /></button>
+          : <span />}
+        <button onClick={() => navigate('/home', { replace: true })} aria-label="Tutup" className="grid h-11 w-11 place-items-center rounded-full hover:bg-blush"><X size={22} /></button>
+      </div>
+      <div className="scroll-area flex min-h-0 flex-1 flex-col overflow-y-auto px-8">
+        <div className="my-auto py-6">
+          <div className="text-center">
+            <Logo className="text-[40px] leading-none" />
+            <p className="mt-2 font-display text-sm italic text-mauve-soft">Make Every Moment Bloom.</p>
+          </div>
+          <h1 className={mode === 'login' ? 'sr-only' : 'mt-7 text-center font-display text-lg'}>{title}</h1>
+          {intro && <p className={`${mode === 'login' ? 'mt-7' : 'mt-1.5'} text-center text-sm leading-relaxed text-mauve-soft`}>{intro}</p>}
+          {mode === 'reset' && <p className="mt-4 rounded-xl bg-sage-soft p-3 text-center text-sm">Email simulasi. Kode kamu: <b className="tabular-nums">{code}</b></p>}
+          <form onSubmit={submit} className="mt-6 space-y-2.5" noValidate>
+            {mode === 'register' && <Box label="Nama lengkap" error={errors.name}><input className={boxCls} placeholder="Nama lengkap" value={form.name} onChange={set('name')} maxLength={30} autoComplete="name" /></Box>}
+            {mode !== 'reset' && <Box label="Email" error={errors.email}><input className={boxCls} type="email" placeholder="Email" value={form.email} onChange={set('email')} autoComplete="username" /></Box>}
+            {mode === 'reset' && <Box label="Kode 6 angka" error={errors.code}><input className={boxCls} inputMode="numeric" maxLength={6} placeholder="Kode 6 angka" value={form.code} onChange={set('code')} autoComplete="one-time-code" /></Box>}
+            {mode !== 'forgot' && <Password label={mode === 'reset' ? 'Password baru' : 'Password'} error={errors.password} hint={mode === 'login' ? undefined : 'Minimal 8 karakter, ada huruf dan angka'} value={form.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />}
+            {(mode === 'register' || mode === 'reset') && <Password label="Ulangi password" error={errors.again} value={form.again} onChange={set('again')} autoComplete="new-password" />}
+            {errors.form && <p role="alert" className="rounded-xl bg-blush p-3 text-center text-sm text-[#8F2439]">{errors.form}</p>}
+            <div className="pt-2"><Button full type="submit" disabled={busy}>{busy ? 'Memproses…' : action}</Button></div>
+          </form>
+          {mode === 'login' && <button onClick={() => go('forgot')} className="mx-auto mt-2 block h-11 px-2 text-sm font-medium text-berry">Lupa password?</button>}
+          {mode === 'register' && <p className="mt-4 text-center text-xs leading-relaxed text-mauve-soft">Akun hanya tersimpan di browser ini. Jangan pakai password akun aslimu.</p>}
+          {(mode === 'login' || (mode === 'register' && !hasOwner)) && (
+            <div className="mt-4 flex items-center gap-4 text-xs font-medium uppercase tracking-widest text-mauve-soft"><span className="h-px flex-1 bg-line" />atau<span className="h-px flex-1 bg-line" /></div>
+          )}
+          {mode === 'login' && (demo
+            ? <div className="mt-4"><p className="mb-2.5 text-center text-sm text-mauve-soft">Masuk ke akun demo sebagai</p><DemoButtons /></div>
+            : <button onClick={() => setDemo(true)} className="mx-auto mt-2 flex h-11 items-center gap-2 px-2 text-sm font-medium text-berry"><Sparkles size={16} />Coba akun demo tanpa daftar</button>)}
+          {mode === 'register' && !hasOwner && <button onClick={() => setRole(role === 'owner' ? 'customer' : 'owner')} className="mx-auto mt-2 flex h-11 items-center gap-2 px-2 text-sm font-medium text-berry">{role === 'owner' ? <ShoppingBag size={16} /> : <Store size={16} />}{role === 'owner' ? 'Daftar sebagai pelanggan' : 'Daftarkan toko sebagai pemilik'}</button>}
+        </div>
+      </div>
+      {(mode === 'login' || mode === 'register') && (
+        <p className="shrink-0 border-t border-line py-3 text-center text-sm text-mauve-soft">
+          {mode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'}
+          <button onClick={() => go(mode === 'login' ? 'register' : 'login')} className="h-11 px-1.5 text-sm font-semibold text-berry">{mode === 'login' ? 'Daftar' : 'Masuk'}</button>
+        </p>
       )}
-      {mode === 'register' && <p className="text-center text-xs text-mauve-soft">Akun hanya tersimpan di browser ini. Jangan pakai password akun aslimu.</p>}
     </div>
   )
 }
